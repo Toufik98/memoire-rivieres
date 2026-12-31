@@ -58,7 +58,7 @@ function get<T>(path: string): Promise<T> {
 const station = () => stations.find((s) => s.code === state.station);
 const name = () => station()?.name ?? (state.station === embedded.year.station ? embedded.name : `Station ${state.station}`);
 const holds = (year: Year, want: Choice) => year.station === want.station && year.year === want.year && `${year.reference.from}-${year.reference.to}` === want.reference;
-/** Faux tant que les données de la rivière demandée ne sont pas là : la page ne montre alors aucune autre rivière. */
+/** Faux tant que les données demandées ne sont pas là : la page ne montre alors ni une autre rivière, ni une autre année. */
 const ready = () => holds(shown.year, state) && exists(state.year, state.day);
 
 // ------------------------------------------------------------------ affichage
@@ -67,17 +67,19 @@ function addressed(): boolean {
   const address = decode(location.search);
   return address !== null && address !== "broken" && address.station === state.station && address.year === state.year && address.day === state.day;
 }
-/** Sans débit à montrer : quelle rivière, et pourquoi. La hauteur reste, pour que les commandes ne bougent pas sous le doigt. */
+/** Un mot à la place de chiffres. La hauteur reste, pour que les commandes ne bougent pas sous le doigt. */
+function say(id: string, why: string, hold = true): void {
+  const place = $(id);
+  place.style.minHeight = hold ? place.style.minHeight || `${place.offsetHeight}px` : "";
+  if (id === "phrase") place.textContent = why;
+  else place.innerHTML = `<p class="exact none">${view.escape(why)}</p>`;
+}
+/** Sans débit à montrer : quelle rivière, quelle date, et pourquoi. */
 function explain(): void {
   const river = shortName(name()), date = `${dayName(state.day, lang)} ${state.year}`;
   const known = exists(state.year, state.day);
-  const why = !known ? t.noDate(river, date) : awaited ? t.loadingRiver(river) : t.unread(river, date);
-  for (const id of ["phrase", "lecture", "date-dessin"]) {
-    const place = $(id);
-    place.style.minHeight = known ? place.style.minHeight || `${place.offsetHeight}px` : "";
-    if (id === "phrase") place.textContent = why;
-    else place.innerHTML = `<p class="exact none">${view.escape(why)}</p>`;
-  }
+  const why = !known ? t.noDate(river, date) : awaited ? t.loadingDay(river, date) : t.unread(river, date);
+  for (const id of ["phrase", "lecture", "date-dessin"]) say(id, why, known);
   $("paysage-valeur").textContent = "";
 }
 let announcement = 0;
@@ -87,14 +89,21 @@ function render(announce = false): void {
   const day = ready() ? view.dayOf(year, date)! : null;
   document.body.toggleAttribute("data-unread", !day);
   if (day) {
-    for (const id of ["phrase", "lecture", "date-dessin"]) $(id).style.minHeight = "";
+    for (const id of ["phrase", "lecture"]) $(id).style.minHeight = "";
     $("phrase").innerHTML = view.answer(name(), day, state.reference, lang);
     $("lecture").innerHTML = view.reading(year, day, state.reference, lang);
     $("profil-dessin").innerHTML = profile(year, state.day, state.scale, lang);
     // Même jour, même réponse que la phrase : cette valeur ne dépend pas du chargement du paysage.
     $("paysage-valeur").textContent = `${longDate(day.date, lang)}${lang === "fr" ? "\u00a0" : ""}: ${day.m3s === null ? t.gap : cubic(day.m3s, lang, true)}`;
     const cut = shownCut();
-    $("date-dessin").innerHTML = cut ? dateCut(cut, state.year, state.scale, lang, periodYears(cut.period)) : "";
+    if (cut || !(wide.matches || state.tab === "date")) {
+      $("date-dessin").style.minHeight = "";
+      $("date-dessin").innerHTML = cut ? dateCut(cut, state.year, state.scale, lang, periodYears(cut.period)) : "";
+    } else {
+      // Le débit du jour est déjà là ; il ne manque que les autres années.
+      const river = shortName(name()), dated = dayName(state.day, lang);
+      say("date-dessin", awaited ? t.loadingDay(river, `${dated} ${state.year}`) : t.unreadDate(river, dated));
+    }
   } else explain();
   tables();
 
@@ -153,13 +162,19 @@ function dateTable(): void {
 }
 
 // ------------------------------------------------------------------ sélection
+const PATIENCE = 300;
+/** Début de l'attente en cours : des pas rapides ne la prolongent pas. */
+let since = 0;
+/** Dernière sélection affichée en entier. */
+let settled: Choice | null = null;
 let turn = 0;
 const button = (action: string, label: string) => ` <button type="button" class="link" data-action="${action}">${label}</button>`;
 /**
- * Même rivière : tout change ensemble, une fois les réponses arrivées ; sinon rien ne change et la raison est écrite.
- * Autre rivière : la page passe tout de suite à elle, sans aucun chiffre jusqu'à la réponse.
+ * Réponse rapide : tout change ensemble, sans clignoter. Au-delà de PATIENCE, ou dès le choix d'une autre rivière,
+ * la page passe à la sélection demandée, sans aucun chiffre de l'ancienne ; un échec l'y laisse, avec « Réessayer ».
+ * Rend vrai si la sélection est affichée.
  */
-async function select(change: Partial<Choice>, announce = true): Promise<void> {
+async function select(change: Partial<Choice>, announce = true): Promise<boolean> {
   const mine = ++turn;
   const next = { ...target, ...change };
   const other = stations.find((s) => s.code === next.station);
@@ -171,22 +186,32 @@ async function select(change: Partial<Choice>, announce = true): Promise<void> {
   target = next;
   // Sans la liste des stations, les commandes sont fermées : « Réessayer » doit rester.
   if (meta) notice = "";
-  if (next.station !== state.station || !ready()) Object.assign(state, next);
+  since ||= performance.now();
+  const left = since + PATIENCE - performance.now();
+  const now = next.station !== state.station || !ready() || left <= 0;
+  if (now) Object.assign(state, next);
   if (!exists(next.year, next.day)) {
     target = choice();
     leap = next;
     awaited = null;
+    since = 0;
     document.body.removeAttribute("aria-busy");
     notice = t.noLeapDay(next.year) + button("february28", t.seeFebruary28);
     if (!ready()) blank("absent");
-    return render();
+    render();
+    return false;
   }
   document.body.setAttribute("aria-busy", "true");
   awaited = "selection";
-  if (!ready()) {
-    blank("loading");
-    render();
-  } else if (!shownCut()) dateTable();
+  const move = () => {
+    if (mine !== turn) return;
+    Object.assign(state, next);
+    follow("loading");
+    render(announce);
+  };
+  if (now) move();
+  else if (!shownCut()) dateTable();
+  const late = now ? 0 : setTimeout(move, left);
   try {
     const ref = `ref=${next.reference}`;
     const cutNeeded = wide.matches || next.tab === "date" || panels.has("tableau-date");
@@ -194,45 +219,51 @@ async function select(change: Partial<Choice>, announce = true): Promise<void> {
       holds(shown.year, next) ? shown.year : get<Year>(`stations/${next.station}/years/${next.year}?${ref}`),
       cutNeeded ? get<DateCut>(`stations/${next.station}/dates/${monthDay(next.day)}?${ref}`) : null,
     ]);
-    if (mine !== turn) return;
+    if (mine !== turn) return false;
     awaited = null;
+    since = 0;
     if (promised && promised.station === year.station && promised.year === year.year && promised.revision !== year.revision) notice = t.revised;
     promised = null;
     shown = { year, cut };
     Object.assign(state, next);
+    settled = choice();
     render(announce);
     void landscape();
+    return true;
   } catch (error) {
-    if (mine !== turn) return;
+    if (mine !== turn) return false;
     awaited = null;
-    target = choice();
+    since = 0;
     retry = () => (meta ? select(next, announce) : start());
     const detail = error instanceof Refused ? error.detail : {};
     if (detail.code === "no_data_in_year") {
       const [from, to] = periodYears({ from: detail.from!, to: detail.to! });
-      // Un lien, ou une autre station, s'ouvre sur l'année la plus proche : le message ne parle jamais d'une rivière absente de l'écran.
-      if (!ready()) {
-        await select({ ...next, year: Math.min(Math.max(next.year, from), to) }, announce);
-        if (state.station !== next.station || !ready()) return;
-      }
+      // Même rivière : retour à la dernière sélection lue. Un lien, ou une autre rivière, s'ouvre sur l'année la plus proche.
+      if (ready()) target = choice();
+      else if (!await select(settled?.station === next.station ? { ...settled, tab: next.tab } : { ...next, year: Math.min(Math.max(next.year, from), to) }, announce)) return false;
       notice = t.noYear(next.year, longDate(detail.from!, lang), longDate(detail.to!, lang));
     } else if (detail.code === "unknown_station" || detail.code === "site_code") {
       notice = detail.code === "site_code" ? t.siteCode(next.station) : t.unknownStation(next.station);
       Object.assign(state, first);
       target = first;
       promised = null;
-      render();
-      return landscape();
+      void landscape();
     } else {
-      notice = t.error + button("retry", t.retry);
-      if (!ready()) blank("failed");
+      Object.assign(state, next);
+      const dated = dayName(state.day, lang);
+      // Une autre rivière est nommée par la phrase ; sinon, c'est cette date qui manque.
+      notice = (ready() ? t.errorDate(dated) : settled?.station === next.station ? t.errorDay(`${dated} ${state.year}`) : t.error) + button("retry", t.retry);
+      target = choice();
+      follow("failed");
     }
     render();
+    return false;
   } finally {
+    clearTimeout(late);
     if (mine === turn) document.body.removeAttribute("aria-busy");
   }
 }
-let retry: () => Promise<void> = () => start();
+let retry: () => Promise<unknown> = () => start();
 let leap: Partial<Choice> = {};
 
 // ------------------------------------------------------------------ paysage
@@ -248,9 +279,16 @@ function blank(kind: "loading" | "failed" | "absent"): void {
   $("paysage-etat").innerHTML = kind === "loading" ? t.landscapeLoading : kind === "absent" ? notice : t.landscapeError + button("landscape", t.retry);
 }
 
+/** Le paysage a déjà toutes les années de cette rivière : il suit sans attendre le reste. */
+const covered = () => grid?.station === state.station && state.year >= grid.first_year && state.year <= grid.last_year && exists(state.year, state.day);
+function follow(kind: "loading" | "failed"): void {
+  if (ready() || covered()) void landscape();
+  else blank(kind);
+}
+
 /** Ouvre ou met à jour le paysage. Le module 3D n'est demandé que si l'onglet est visible, une fois le profil affiché. */
 async function landscape(): Promise<void> {
-  if ((!wide.matches && state.tab !== "landscape") || !ready()) return;
+  if ((!wide.matches && state.tab !== "landscape") || !(ready() || covered())) return;
   const code = state.station;
   if (grid?.station !== code) {
     grid = null;

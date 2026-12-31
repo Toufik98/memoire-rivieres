@@ -337,12 +337,19 @@ test("langue : la sélection suit ; lien abîmé : cas de départ", async ({ pag
   await expect(answer(page)).toContainText("Le 15 août 2022");
 });
 
-test("latence et erreur : l'ancienne réponse reste, puis Réessayer", async ({ page }) => {
+test("latence et erreur : aucun ancien chiffre, rien ne saute, puis Réessayer", async ({ page }) => {
   await open(page);
+  const list = page.locator("#station");
+  await list.scrollIntoViewIfNeeded();
+  const before = (await list.boundingBox())!.y;
   await page.route("**/years/2021*", (route) => route.abort());
   await page.getByRole("button", { name: "Année précédente" }).click();
-  await expect(state(page)).toContainText("Cette rivière n'a pas pu être chargée.");
-  await expect(answer(page)).toContainText("Le 15 août 2022");
+  await expect(state(page)).toContainText("Le débit du 15 août 2021 n'a pas pu être chargé.");
+  await expect(answer(page)).toHaveText(/^Le Doubs à Besançon, 15 août 2021\s: débit non chargé\.$/);
+  await expect(reading(page)).not.toContainText("m³/s");
+  await expect(page.locator("#profil-dessin")).toBeHidden();
+  await expect(page.locator("#annee")).toHaveValue("2021");
+  expect(Math.abs((await list.boundingBox())!.y - before)).toBeLessThanOrEqual(1);
   await page.unroute("**/years/2021*");
   await page.route("**/years/2021*", async (route) => { await new Promise((done) => setTimeout(done, 400)); await route.continue(); });
   await page.getByRole("button", { name: "Réessayer" }).click();

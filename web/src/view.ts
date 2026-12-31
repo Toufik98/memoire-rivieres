@@ -14,7 +14,7 @@ const codes = (day: { status: Day["status"]; method: Day["method"]; quality: Day
   return [day.status && t.status[day.status], day.method && t.method[day.method], day.quality && t.quality[day.quality]].filter(Boolean).join(", ");
 };
 
-/** Valeur exacte, qualité et réserves du jour choisi. */
+/** Valeur exacte, qualité et réserves du jour choisi. Sa date est écrite avec elle : sur téléphone, la phrase est hors de l'écran. */
 export function reading(year: Year, day: Day, reference: Reference, lang: Lang): string {
   const t = TEXT[lang];
   const { summary } = year;
@@ -29,7 +29,7 @@ export function reading(year: Year, day: Day, reference: Reference, lang: Lang):
   else if (!summary.complete) notes.push(t.incomplete(summary.filled));
   if (summary.revisable) notes.push(t.revisable);
   else if (summary.unvalidated_days > 0) notes.push(t.notValidated(summary.unvalidated_days));
-  return (day.m3s === null ? `<p class="exact none">${t.gap}</p>` : `<p class="exact">${cubic(day.m3s, lang, true)}</p>`)
+  return `<p class="dated">${longDate(day.date, lang)}</p>` + (day.m3s === null ? `<p class="exact none">${t.gap}</p>` : `<p class="exact">${cubic(day.m3s, lang, true)}</p>`)
     + (day.class ? `<p><strong>${t.classes[day.class]}</strong></p>` : "")
     + (codes(day, lang) ? `<p>${t.reading} ${codes(day, lang)}.</p>` : "")
     + (year.reference.status === "disabled" ? "" : `<p class="soft">${t.compared(reference)}.</p>`)
