@@ -41,7 +41,7 @@ HydroPortail arrondit à 3 chiffres significatifs ; à cet arrondi, tout concord
 
 - **Grain** : une ligne `QmnJ` (débit moyen journalier) par station et par jour. Clé `(code_station, date_obs_elab)`, sans doublon : 735491 lignes pour 735491 clés.
 - **Période** : du 1900-01-01 au 2026-12-30, selon les stations. 2026 est incomplète.
-- **Lignes sans valeur** : 2618. L'API les sert avec un résultat et des codes vides.
+- **Lignes sans valeur** : 2618. L'API les sert avec un résultat et des codes vides. Deux séries commencent ou finissent par de telles lignes : la Vienne (1 127 lignes vides, du 1er janvier 1954 au 31 janvier 1957, puis aucune ligne jusqu'au premier débit, le 1er janvier 1958) et l'Oyapock (une ligne vide, le 30 décembre 2026). Les 24 autres commencent et finissent par un débit.
 - Débits négatifs : 0. Débits nuls : 43.
 - La documentation de l'API ne précise pas le fuseau du jour.
 
@@ -119,10 +119,12 @@ Sur 23887 mois complets, la moyenne des jours retrouve le débit mensuel publié
 
 194 candidates ont été mesurées. Régions hydrographiques avec des stations en service mais absentes du panel : 1, 2, 3, 4, 7, 8, 9, G, R, Z. La Seine n'y est pas : aucune de ses stations n'a rempli ces critères.
 
+Début et Fin sont le premier et le dernier jour renseigné, lignes vides exclues.
+
 | Station | Code | Bassin km² | Début | Fin | Jours | Plus long trou (jours) | Années complètes | Module 1991-2020 (m³/s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Le Maroni à Apatou [Langa Tabiki] | `5041000101` | 60930,0 | 1951-11-28 | 2026-12-30 | 26455 | 245 | 67 | 1680,82 |
-| L'Oyapock à Saint-Georges [Saut Maripa] | `6020000101` | 25120,0 | 1953-12-30 | 2026-12-30 | 21574 | 1824 | 51 | 852,82 |
+| L'Oyapock à Saint-Georges [Saut Maripa] | `6020000101` | 25120,0 | 1953-12-30 | 2026-12-29 | 21574 | 1824 | 51 | 852,82 |
 | La Moselle à Épinal | `A443064001` | 1217,0 | 1960-01-01 | 2026-12-30 | 24471 | 0 | 66 | 35,97 |
 | La Meuse à Stenay | `B315002001` | 3919,0 | 1963-08-27 | 2026-12-30 | 23137 | 0 | 62 | 47,06 |
 | L'Helpe Majeure à Taisnières-en-Thiérache | `D015652001` | 320,0 | 1962-01-01 | 2026-12-30 | 23210 | 183 | 60 | 3,5 |
@@ -133,7 +135,7 @@ Sur 23887 mois complets, la moyenne des jours retrouve le débit mensuel publié
 | L'Odet à Ergué-Gabéric - Treodet | `J421191001` | 203,2 | 1969-01-01 | 2026-12-30 | 21182 | 1 | 57 | 4,66 |
 | La Sioule à Pontgibaud | `K322201001` | 353,0 | 1965-01-01 | 2026-12-30 | 22611 | 29 | 60 | 5,6 |
 | La Petite Creuse à Fresselines [Puy Rageaud] | `L441171001` | 852,86 | 1958-01-01 | 2026-12-30 | 25201 | 0 | 68 | 7,57 |
-| La Vienne à Nouâtre | `L700061001` | 19851,96 | 1954-01-01 | 2026-12-30 | 25151 | 50 | 67 | 183,15 |
+| La Vienne à Nouâtre | `L700061001` | 19851,96 | 1958-01-01 | 2026-12-30 | 25151 | 50 | 67 | 183,15 |
 | La Loire à Montjean-sur-Loire | `M530001010` | 109930,0 | 1900-01-01 | 2026-12-30 | 46385 | 0 | 126 | 789,13 |
 | Le Lay [Grand] à Saint-Prouant [Monsireigne] | `N300161010` | 131,0 | 1968-01-01 | 2026-12-30 | 20916 | 62 | 52 | 1,52 |
 | La Garonne à Portet-sur-Garonne | `O200001001` | 9980,0 | 1910-01-02 | 2026-12-30 | 42732 | 0 | 116 | 166,9 |
@@ -203,7 +205,16 @@ Ce sont les quatre étés où cette part est la plus forte, donnés par date. **
 - Avec les seules valeurs de qualification bonne, 1976 est à 48,9 % et 2022 à 49,6 %. Sans la Guyane, 54,7 % et 52,0 %.
 - **Avec un seuil 1971-2000**, 1976 et 2022 restent en tête (54,1 % et 52,2 %) et 2003 est à 39,6 %, mais 1990 recule au sixième rang (30,0 %). Le groupe des quatre dépend donc de la période de référence.
 
-L'Oyapock est compté alors qu'il n'a que 84 % des jours de 1991-2020. Sans lui : 52,5 % en 1976, 33,3 % en 1990, 31,2 % en 2003 et 49,9 % en 2022. De juin à septembre, la Guyane n'est pas dans la même saison hydrologique : ne pas y parler d'« été » sans le préciser.
+**Le site calcule cette statistique sur 25 stations, sans l'Oyapock**, dont la référence 1991-2020 est désactivée (84 % des jours seulement). Le tableau ci-dessus et sa requête le comptent encore. À afficher :
+
+| Été | Jours x stations | Stations | Sous le seuil | % |
+| --- | --- | --- | --- | --- |
+| 1976 | 2958 | 25 | 1552 | 52,5 |
+| 1990 | 3050 | 25 | 1015 | 33,3 |
+| 2003 | 3050 | 25 | 951 | 31,2 |
+| 2022 | 3042 | 25 | 1519 | 49,9 |
+
+Les quatre étés sont les mêmes. Les essais ci-dessus portent sur les 26 stations. De juin à septembre, la Guyane n'est pas dans la même saison hydrologique : ne pas y parler d'« été » sans le préciser.
 
 Par construction, la part moyenne est proche de 10 % sur 1991-2020 (9,8 %).
 
