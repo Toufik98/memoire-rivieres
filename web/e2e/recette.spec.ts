@@ -1,4 +1,4 @@
-/** Points relevés par la recette indépendante du 31 décembre 2026 : G1 à G5, M1 à M4. */
+/** Points relevés par les recettes indépendantes du 31 décembre 2026 : G1 à G5, M1 à M4, N1 et N2. */
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 const DOUBS = "U251201001", LAY = "N300161010", BOURBRE = "V177401001", OYAPOCK = "6020000101";
@@ -54,6 +54,95 @@ test("G1, le paysage de l'ancienne rivière disparaît pendant le chargement et 
   await expect(wait(page)).toBeEmpty();
 });
 
+/** Tout ce qui se lit dans la page, volets compris, hors constats : ils parlent de tout le panel. */
+const readable = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#phrase, #lecture, #profil-dessin, #date-dessin, #paysage-valeur, #table-annee, #table-date, #fiche")]
+  .filter((node) => node.checkVisibility({ visibilityProperty: true })).map((node) => node.innerText).join("\n"));
+/** Débits du Doubs le 15 août 2022, et sa fiche. */
+const OF_DOUBS = /8,69|8,688|12,00|22,43|11,996|4\s690|1921 à 2026|Doubs/;
+
+for (const [width, height] of [[360, 640], [1440, 900]] as const) {
+  test(`G1, à ${width} px : dès le choix d'une rivière, plus aucun chiffre de l'ancienne`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    for (const id of ["tableau-annee", "tableau-date"]) await page.locator(`#${id} summary`).click();
+    await expect(page.locator("#table-date .here")).toContainText("8,688");
+    const slow = async (route: Route) => { await new Promise((done) => setTimeout(done, 1500)); await route.continue(); };
+    await page.route(/\/(years|dates|landscape)/, slow);
+    const list = page.locator("#station");
+    await list.scrollIntoViewIfNeeded();
+    const before = (await list.boundingBox())!.y;
+    await list.selectOption(BOURBRE);
+    // Lu tout de suite : les réponses ne sont pas encore là.
+    expect(await readable(page)).not.toMatch(OF_DOUBS);
+    await expect(page.locator("body")).toHaveAttribute("aria-busy", "true");
+    for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText(/^La Bourbre à Tignieu-Jameyzieu\s: chargement…$/);
+    await expect(page.locator("#lecture")).toBeInViewport();
+    await expect(cells(page)).toHaveCount(width === 360 ? 0 : 1);
+    if (width > 360) await expect(cells(page)).toBeHidden();
+    // La liste ne bouge pas sous le doigt.
+    expect(Math.abs((await list.boundingBox())!.y - before)).toBeLessThanOrEqual(1);
+    await expect(answer(page)).toContainText("Le 15 août 2022, la Bourbre");
+    await expect(page.locator("#lecture")).toContainText("m³/s");
+    await page.unroute(/\/(years|dates|landscape)/, slow);
+
+    // Échec : la rivière demandée reste, sans chiffre, avec « Réessayer ».
+    const down = (route: Route) => route.abort();
+    await page.route(`**/${LAY}/**`, down);
+    await list.selectOption(LAY);
+    const retry = state(page).getByRole("button", { name: "Réessayer" });
+    await expect(retry).toBeVisible();
+    for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText(/^Le Lay à Saint-Prouant, 15 août 2022\s: débit non chargé\.$/);
+    expect(await readable(page)).not.toMatch(/Bourbre|m³|\d,\d{2}/);
+    await expect(list).toHaveValue(LAY);
+    expect(new URL(page.url()).search).toContain(`s=${LAY}`);
+    await page.unroute(`**/${LAY}/**`, down);
+    await retry.click();
+    await expect(answer(page)).toContainText("Le 15 août 2022, le Lay à Saint-Prouant");
+    await ready(page);
+    await expect(page.locator("#table-date .here")).toContainText("2022");
+  });
+
+  test(`G1, à ${width} px : revenir à la première rivière avant l'arrivée de la seconde`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const end = await hold(page, `**/${BOURBRE}/**`);
+    await page.locator("#station").selectOption(BOURBRE);
+    await expect(answer(page)).toContainText("chargement…");
+    await page.locator("#station").selectOption(DOUBS);
+    await expect(answer(page)).toContainText("le Doubs à Besançon débitait 8,69");
+    await end();
+    await ready(page);
+    await expect(answer(page)).toContainText("Doubs");
+    await expect(page.locator("#lecture")).toContainText("8,688");
+    if (width > 360) await expect(cells(page)).toBeVisible();
+  });
+
+  test(`N1, à ${width} px : lien vers un 29 février qui n'existe pas`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route("**/api/v1/**", async (route) => { await new Promise((done) => setTimeout(done, 400)); await route.continue(); });
+    await open(page, `?s=${DOUBS}&y=2022&d=02-29`);
+    for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText(/^Le Doubs à Besançon, 29 février 2022\s: cette date n'existe pas\.$/);
+    await expect(state(page)).toContainText("Le 29 février n'existe pas en 2022.");
+    await expect(page.locator("main")).not.toContainText(/non chargé|chargement/i);
+    if (width > 360) {
+      await expect(page.locator("#date-dessin")).toContainText("cette date n'existe pas");
+      await expect(wait(page)).toContainText("Le 29 février n'existe pas en 2022.");
+      await wait(page).getByRole("button", { name: "Voir le 28 février" }).click();
+    } else {
+      // Un pas d'une année garde le 29 février : 2023 ne l'a pas, 2024 oui.
+      await page.getByRole("button", { name: "Année suivante" }).click();
+      await expect(answer(page)).toContainText(/29 février 2023\s: cette date n'existe pas/);
+      await page.getByRole("button", { name: "Année suivante" }).click();
+      await expect(answer(page)).toContainText("Le 29 février 2024, le Doubs");
+      await open(page, `?s=${DOUBS}&y=2022&d=02-29`);
+      await state(page).getByRole("button", { name: "Voir le 28 février" }).click();
+    }
+    await expect(answer(page)).toContainText("Le 28 février 2022, le Doubs");
+    await expect(state(page)).toBeEmpty();
+    if (width > 360) await expect(cells(page)).toBeVisible();
+  });
+}
+
 test("G1, une rivière changée pendant l'ouverture du paysage ne laisse pas voir la première", async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   const view = await hold(page, "**/app/topview.js"), grid = await hold(page, `**/${BOURBRE}/landscape`);
@@ -80,7 +169,7 @@ for (const [name, cut] of [["les stations", /\/(meta|stations)$/], ["l'année", 
     expect(new URL(page.url()).search).toBe(search);
     await expect(answer(page)).toContainText("1er décembre 1990");
     await expect(answer(page)).not.toContainText("Doubs");
-    for (const id of ["lecture", "profil-dessin", "date-dessin"]) await expect(page.locator(`#${id}`)).not.toBeVisible();
+    expect(await readable(page)).not.toMatch(/Doubs|m³|\d,\d{2}/);
     await expect(page.locator("#station")).toHaveValue(LAY);
     await expect(page.locator("#annee")).toHaveValue("1990");
     await expect(page.locator("#csv")).toHaveAttribute("href", new RegExp(LAY));
@@ -144,10 +233,10 @@ test("M3, message sous le paysage : écarté du bord", async ({ page }) => {
   expect(await wait(page).evaluate((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getBoundingClientRect().left; })).toBeGreaterThanOrEqual(16);
 });
 
-test("G4, texte à 200 % à 360 px : rien ne dépasse, rien n'est coupé", async ({ playwright, baseURL }) => {
+for (const width of [320, 360]) test(`G4 et N2, texte à 200 % à ${width} px : rien ne dépasse, rien n'est coupé`, async ({ playwright, baseURL }) => {
   const browser = await playwright.chromium.launch({ args: ["--blink-settings=defaultFontSize=32"] });
   try {
-    const page = await browser.newPage({ baseURL: baseURL!, viewport: { width: 360, height: 740 }, locale: "fr-FR" });
+    const page = await browser.newPage({ baseURL: baseURL!, viewport: { width, height: 740 }, locale: "fr-FR" });
     for (const path of ["./", "en/", `?s=${OYAPOCK}&y=2005&d=11-15&v=paysage`, "methode/", "en/method/"]) {
       await page.goto(path);
       if (!path.includes("method")) await ready(page);
