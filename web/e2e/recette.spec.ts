@@ -1,4 +1,4 @@
-/** Points relevés par les recettes indépendantes du 31 décembre 2026 : G1 à G5, M1 à M4, N1 et N2. */
+/** Points relevés par les recettes indépendantes du 31 décembre 2026 : G1 à G5, M1 à M4, N1 à N3. */
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 const DOUBS = "U251201001", LAY = "N300161010", BOURBRE = "V177401001", OYAPOCK = "6020000101";
@@ -122,6 +122,8 @@ for (const [width, height] of [[360, 640], [1440, 900]] as const) {
     await expect(page.locator("body")).toHaveAttribute("aria-busy", "true");
     await page.clock.runFor(250);
     await expect(answer(page)).toContainText("Le 15 août 2022, le Doubs à Besançon débitait 8,69");
+    // Même alors, le débit porte sa date : à 360 px, la phrase est hors de l'écran.
+    await expect(page.locator("#lecture")).toHaveText(/^15 août 2022\s*8,688\sm³\/s/);
     await page.clock.runFor(100);
     for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText(`Le Doubs à Besançon, ${date}\u00a0: chargement…`);
     expect(await readable(page, "#fiche")).not.toMatch(/m³|\d,\d{2}/);
@@ -145,10 +147,51 @@ for (const [width, height] of [[360, 640], [1440, 900]] as const) {
     await expect(page.locator("#date-dessin")).toHaveText(/^Le Doubs à Besançon, 16 août 2022\s: chargement…$/);
     await end("fail");
     await expect(page.locator("#date-dessin")).toHaveText(/^Le Doubs à Besançon, 16 août\s: graphique non chargé\.$/);
-    await expect(state(page)).toContainText("La vue « Cette date » n'a pas pu être chargée.");
+    await expect(state(page)).toContainText("La vue « Cette date » du 16 août n'a pas pu être chargée.");
     await state(page).getByRole("button", { name: "Réessayer" }).click();
     await expect(page.locator("#date-dessin .mark-text.value:visible")).toContainText("8,813");
     await expect(state(page)).toBeEmpty();
+  });
+
+  test(`Même rivière, à ${width} px, en anglais : l'échec nomme la date demandée`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "en/");
+    await expect(page.locator("#lecture")).toHaveText(/^15 August 2022\s*8\.688\sm³\/s/);
+    const end = await hold(page, "**/years/2003**");
+    await page.locator("#jour").fill("2003-08-20");
+    await page.locator("#jour").blur();
+    for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText("Le Doubs à Besançon, 20 August 2003: loading…");
+    await end("fail");
+    for (const place of [answer(page), page.locator("#lecture")]) await expect(place).toHaveText("Le Doubs à Besançon, 20 August 2003: flow not loaded.");
+    await expect(state(page)).toContainText("The flow for 20 August 2003 could not be loaded.");
+    expect(await readable(page, "#fiche")).not.toMatch(/m³|\d\.\d{2}/);
+    await state(page).getByRole("button", { name: "Retry" }).click();
+    await expect(page.locator("#lecture")).toHaveText(/^20 August 2003\s*11\.806\sm³\/s\s*Within the usual range/);
+  });
+
+  test(`N3, à ${width} px : autre rivière, jour suivant, puis retour avant la réponse`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, `?s=${DOUBS}&y=2022&d=08-15&v=date`);
+    if (width > 360) await expect(cells(page)).toBeVisible();
+    await hold(page, `**/${BOURBRE}/**`);
+    const end = await hold(page, `**/${DOUBS}/dates/08-16**`);
+    await page.locator("#station").selectOption(BOURBRE);
+    await page.getByRole("button", { name: "Jour suivant" }).click();
+    await page.locator("#station").selectOption(DOUBS);
+    // Tout de suite d'accord avec la liste, sans attendre le graphique de la date.
+    const agreed = async () => {
+      await expect(answer(page)).toContainText("Le 16 août 2022, le Doubs à Besançon");
+      await expect(page.locator("#lecture")).toContainText("8,813");
+      await expect(page.locator("#fiche")).toContainText(/4\s690/);
+      await expect(page.locator("#csv")).toHaveAttribute("href", new RegExp(DOUBS));
+      await expect(page.locator("#station")).toHaveValue(DOUBS);
+      if (width > 360) await expect(cells(page)).toBeVisible();
+      await expect(wait(page)).not.toContainText(width > 360 ? "Chargement" : "Réessayer");
+    };
+    await agreed();
+    await end("fail");
+    await expect(state(page).getByRole("button", { name: "Réessayer" })).toBeVisible();
+    await agreed();
   });
 
   test(`G1, à ${width} px : revenir à la première rivière avant l'arrivée de la seconde`, async ({ page }) => {

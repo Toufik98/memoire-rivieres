@@ -344,7 +344,7 @@ test("latence et erreur : aucun ancien chiffre, rien ne saute, puis Réessayer",
   const before = (await list.boundingBox())!.y;
   await page.route("**/years/2021*", (route) => route.abort());
   await page.getByRole("button", { name: "Année précédente" }).click();
-  await expect(state(page)).toContainText("Cette rivière n'a pas pu être chargée.");
+  await expect(state(page)).toContainText("Le débit du 15 août 2021 n'a pas pu être chargé.");
   await expect(answer(page)).toHaveText(/^Le Doubs à Besançon, 15 août 2021\s: débit non chargé\.$/);
   await expect(reading(page)).not.toContainText("m³/s");
   await expect(page.locator("#profil-dessin")).toBeHidden();

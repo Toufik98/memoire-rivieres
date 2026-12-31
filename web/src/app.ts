@@ -250,7 +250,9 @@ async function select(change: Partial<Choice>, announce = true): Promise<boolean
       void landscape();
     } else {
       Object.assign(state, next);
-      notice = (ready() ? t.errorDate : t.error) + button("retry", t.retry);
+      const dated = dayName(state.day, lang);
+      // Une autre rivière est nommée par la phrase ; sinon, c'est cette date qui manque.
+      notice = (ready() ? t.errorDate(dated) : settled?.station === next.station ? t.errorDay(`${dated} ${state.year}`) : t.error) + button("retry", t.retry);
       target = choice();
       follow("failed");
     }
