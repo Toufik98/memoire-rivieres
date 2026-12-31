@@ -90,6 +90,7 @@ export function home(source: Source, lang: Lang): string {
 <p id="paysage-valeur" class="written"></p>
 <p id="paysage-etat" class="status" role="status"></p>
 <p class="scale-name flat-only">${t.topScale}</p>
+<p class="scale-name solid-only">${t.ridgeScale}</p>
 </section>
 <section id="date" class="panel" role="tabpanel" aria-labelledby="onglet-date">
 <h2>${fr ? "Cette date, année après année" : "This date, year after year"}</h2>

@@ -65,6 +65,15 @@ const area = (points: [number, number][]) =>
 /** Motif de la zone basse : des rides horizontales, comme une surface d'eau. */
 const ripples = (id: string, height: number, thick: number) => `<pattern id="${id}" width="24" height="${height}" patternUnits="userSpaceOnUse"><rect class="ripple" width="24" height="${thick}"/></pattern>`;
 
+/** Texte sur un fond : ni la courbe ni les rides ne passent dessous. Largeur estimée au plus large, vérifiée dans le navigateur. */
+function plate(x: string, y: string, text: string, name: string, offset: number, left = false): string {
+  const [letter, height] = name.endsWith("value") ? [10.2, 22] : [7.1, 16];
+  const width = Math.ceil(text.length * letter) + 8;
+  return `<rect class="plate" x="${x}" y="${y}" width="${width}" height="${height}" rx="2" transform="translate(${left ? -offset - width : offset} ${-height / 2})"/>`
+    + `<text class="${name}" x="${x}" y="${y}" dx="${left ? -offset - 4 : offset + 4}" dy=".35em" text-anchor="${left ? "end" : "start"}">${text}</text>`;
+}
+const tick = (y: string, text: string) => plate("0", y, text, "tick", 2);
+
 export interface Marks { value: number | null; p10: number | null; median: number | null; p90: number | null }
 /** Étiquettes à droite du plan de coupe, écartées pour ne pas se recouvrir. */
 function labels(s: Scale, marks: Marks, x: string, left: boolean, lang: Lang): string {
@@ -76,8 +85,7 @@ function labels(s: Scale, marks: Marks, x: string, left: boolean, lang: Lang): s
   wanted.forEach((mark, i) => { if (i) mark.at = Math.max(mark.at, wanted[i - 1]!.at + gap); });
   for (let i = wanted.length - 1, low = 985; i >= 0; low = wanted[i--]!.at - gap) wanted[i]!.at = Math.min(wanted[i]!.at, low);
   return wanted.map(({ name, value, y, at }) => `<circle class="mark ${name}" cx="${x}" cy="${percent(y, 1000)}" r="${name === "value" ? 6 : 3.5}"/>`
-    + `<text class="mark-text ${name}" x="${x}" y="${percent(at, 1000)}" dx="${left ? -12 : 12}" dy=".35em" text-anchor="${left ? "end" : "start"}">${
-      name === "value" ? "" : `${t.marks[name]} `}${flow(value, lang, name === "value")}</text>`).join("");
+    + plate(x, percent(at, 1000), `${name === "value" ? "" : `${t.marks[name]} `}${flow(value, lang, name === "value")}`, `mark-text ${name}`, 9, left)).join("");
 }
 
 // ------------------------------------------------------------------ coupe année
@@ -108,8 +116,8 @@ export function profile(year: Year, day: number, kind: ScaleKind, lang: Lang): s
     const x = at(day + 0.5);
     const share = (day + 0.5 - start) / length;
     return `<div class="plot ${name}"><svg class="shapes" viewBox="${start} 0 ${length} 1000" preserveAspectRatio="none" aria-hidden="true"><use href="#coupe-annee"/></svg>`
-      + `<svg class="marks" aria-hidden="true">${s.ticks.map((v) => `<line class="grid" x1="0" x2="100%" y1="${percent(s.y(v), 1000)}" y2="${percent(s.y(v), 1000)}"/><text class="tick" x="6" y="${percent(s.y(v), 1000)}" dy="-4">${flow(v, lang, false, true)}</text>`).join("")}`
-      + (s.zero === null ? "" : `<line class="grid zero" x1="0" x2="100%" y1="${percent(s.zero, 1000)}" y2="${percent(s.zero, 1000)}"/><text class="tick" x="6" y="${percent(s.zero, 1000)}" dy="-4">0</text>`)
+      + `<svg class="marks" aria-hidden="true">${s.ticks.map((v) => `<line class="grid" x1="0" x2="100%" y1="${percent(s.y(v), 1000)}" y2="${percent(s.y(v), 1000)}"/>${tick(percent(s.y(v), 1000), flow(v, lang, false, true))}`).join("")}`
+      + (s.zero === null ? "" : `<line class="grid zero" x1="0" x2="100%" y1="${percent(s.zero, 1000)}" y2="${percent(s.zero, 1000)}"/>${tick(percent(s.zero, 1000), "0")}`)
       + `${months.map((m) => (m.first > start ? `<line class="month" x1="${at(m.first)}" x2="${at(m.first)}" y1="0" y2="100%"/>` : "")).join("")}`
       + `<line class="cut" x1="${x}" x2="${x}" y1="0" y2="100%"/>${chosen ? labels(s, { value: chosen.m3s, p10: chosen.p10, median: chosen.median, p90: chosen.p90 }, x, share > 0.62, lang) : ""}</svg>`
       + `<svg class="axis" aria-hidden="true">${months.map((m) => {
@@ -154,9 +162,9 @@ export function dateCut(cut: DateCut, year: number, kind: ScaleKind, lang: Lang,
     const spot = value === null ? "" : (() => {
       const [x, y] = standing ? [across(value), along(year)] : [along(year), across(value)];
       const far = standing ? 1 - s.y(value) / 1000 > 0.6 : (year - first) / total > 0.6;
-      return `<circle class="mark value" cx="${x}" cy="${y}" r="6"/><text class="mark-text value" x="${x}" y="${y}" dx="${far ? -12 : 12}" dy=".35em" text-anchor="${far ? "end" : "start"}">${flow(value, lang, true)}</text>`;
+      return `<circle class="mark value" cx="${x}" cy="${y}" r="6"/>${plate(x!, y!, flow(value, lang, true), "mark-text value", 9, far)}`;
     })();
-    const ticks = s.ticks.map((v) => rule(across(v), "grid") + (standing ? "" : `<text class="tick" x="6" y="${across(v)}" dy="-4">${flow(v, lang, false, true)}</text>`)).join("");
+    const ticks = s.ticks.map((v) => rule(across(v), "grid") + (standing ? "" : tick(across(v), flow(v, lang, false, true)))).join("");
     const base = (standing
       ? `<line class="base" x1="1.5" x2="1.5" y1="${percent(from - first, total)}" y2="${percent(to + 1 - first, total)}"/>`
       : `<line class="base" y1="99.5%" y2="99.5%" x1="${percent(from - first, total)}" x2="${percent(to + 1 - first, total)}"/>`);

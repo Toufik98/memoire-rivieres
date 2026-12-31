@@ -37,7 +37,7 @@ job; second=$(get $profile | sha256sum); two=$(get /health)
 grep -q '"stale":false' <<<"$two"
 # La première réponse, écrite dans la page, est exactement celle de l'API.
 cmp <(get $profile) web/reference/doubs-2022.json
-if [ -n "${E2E:-}" ]; then (cd web && npx playwright test); fi
+if [ -n "${E2E:-}" ]; then (cd web && npm run build && npx playwright test); fi
 get $profile | grep '"date":"2022-08-15","m3s":8.688,"p10":11.9964,"median":22.4295,"p90":98.3732,"class":"below_p10"' >/dev/null
 # Un import tué en pleine écriture laisse un dossier .partial et ne change rien à ce qui est servi.
 job sh -c 'python -m app.importer &

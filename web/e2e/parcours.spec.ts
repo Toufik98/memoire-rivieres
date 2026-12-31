@@ -8,7 +8,7 @@ const DESKTOP = { width: 1440, height: 900 };
 test.beforeEach(({ page }) => { page.on("pageerror", (error) => { throw error; }); });
 async function open(page: Page, path = ""): Promise<void> {
   await page.goto(path || "./");
-  await expect(page.getByLabel("Rivière", { exact: true })).toBeEnabled();
+  await expect(page.locator("#station")).toBeEnabled();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy");
 }
 const answer = (page: Page) => page.locator("#phrase");
@@ -155,6 +155,8 @@ test("contrat 3D : le module reçoit la scène, ses mises à jour et les points 
   const scene = page.locator("#scene");
   await expect(scene).toHaveAttribute("data-said", "2022 227 front");
   await expect(page.locator("#paysage-etat")).toHaveText("");
+  await expect(page.getByText("Une crête par année")).toBeVisible();
+  await expect(page.getByText("Une ligne par année")).toBeHidden();
   await page.getByRole("button", { name: "De dessus" }).click();
   await expect(scene).toHaveAttribute("data-said", "2022 227 top");
   await scene.click();
@@ -199,6 +201,20 @@ test("aucun débordement, aucune cible trop petite", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} à ${width}`).toBeLessThanOrEqual(0);
     const small = await page.locator("button:visible, select:visible, summary:visible, [type=number]:visible").evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.outerHTML.slice(0, 80)));
     expect(small).toEqual([]);
+  }
+});
+
+test("chaque étiquette tient dans son fond, donc la courbe ne la traverse pas", async ({ page }) => {
+  for (const width of [360, 1440]) for (const path of ["", at(LAY, 2009, "09-20"), at(OYAPOCK, 2005, "11-15"), at(DOUBS, 2022, "01-01"), at(DOUBS, 2022, "12-31", "&v=date"), "en/"]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, path);
+    const out = await page.locator(".plate:visible").evaluateAll((all) => all.flatMap((plate) => {
+      const text = plate.nextElementSibling!;
+      const [a, b] = [plate.getBoundingClientRect(), text.getBoundingClientRect()];
+      return b.left >= a.left && b.right <= a.right ? [] : [text.textContent];
+    }));
+    expect(out, `${path} à ${width}`).toEqual([]);
+    expect(await page.locator(".plate:visible").count()).toBeGreaterThan(4);
   }
 });
 
