@@ -263,6 +263,10 @@ export const mount: Mount = async (host, options) => {
       const dot = document.createElement("i");
       Object.assign(dot.style, { position: "absolute", left: `${x - 6}px`, top: `${y - 6}px`, width: "12px", height: "12px", borderRadius: "50%", background: "#a3154f", border: "2px solid #dce8e8" });
       nodes.push(dot);
+    } else {
+      // Le sol vide de l'année choisie peut être caché : l'absence s'écrit là où serait le point.
+      const [x, y] = eye.project([day + 0.5, 0, middle]);
+      put(lang === "fr" ? "pas de mesure" : "no reading", [x, y], 0.5, 0.5, { color: "#a3154f", background: "#fff", outline: "1.5px solid #a3154f", textAlign: "center" }, true);
     }
     marks.replaceChildren(...nodes);
   };

@@ -130,6 +130,13 @@ test("Saône à Mâcon : 1985 et 1986 restent vides", async ({ page }) => {
   await page.mouse.click(300, middle(1985));
   const chosen = await page.evaluate(() => window.bench.picked[0]!);
   expect([chosen.year, grid.m3s[chosen.year - grid.first_year]![chosen.day]]).toEqual([1985, null]);
+  // De face, les autres crêtes cachent ce vide : il est écrit.
+  const absent = page.locator("#scene").getByText("pas de mesure", { exact: true });
+  await expect(absent).toBeAttached();
+  await page.evaluate(() => window.bench.view!.update({ viewpoint: "front" }));
+  await expect(absent).toBeAttached();
+  await page.evaluate(() => window.bench.view!.update({ selection: { year: 1987, day: 227, reference: "1991-2020" } }));
+  await expect(absent).toHaveCount(0);
 });
 
 test("mouvement réduit : une image par changement, aucune au repos", async ({ page }) => {
@@ -147,8 +154,8 @@ test("mouvement réduit : une image par changement, aucune au repos", async ({ p
   await page.evaluate(() => window.bench.view!.destroy());
   await open(page, "front", 2022, AUGUST_15, { reducedMotion: false });
   expect(await frames("side", 1500)).toBeGreaterThan(2);
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(async () => { window.bench.frames = 0; await new Promise((done) => setTimeout(done, 500)); return window.bench.frames; })).toBe(0);
+  // Sur une machine chargée, la dernière image peut tarder ; sans repos, l'attente échoue.
+  await expect.poll(() => page.evaluate(async () => { window.bench.frames = 0; await new Promise((done) => setTimeout(done, 500)); return window.bench.frames; })).toBe(0);
 });
 
 test("contexte perdu : la page est prévenue une fois", async ({ page }) => {
