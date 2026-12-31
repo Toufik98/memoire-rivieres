@@ -302,6 +302,20 @@ export const mount: Mount = async (host, options) => {
   });
   size.observe(host);
   load();
+  // Le navigateur vide le dessin WebGL après chaque image : à l'impression, il sortirait noir. Une copie 2D le remplace.
+  const paper = document.createElement("canvas");
+  Object.assign(paper.style, { position: "absolute", inset: "0", width: "100%", height: "100%" });
+  const print = () => {
+    if (journey) journey.start = -Infinity;
+    cancelAnimationFrame(frame);
+    draw(performance.now());
+    [paper.width, paper.height] = [canvas.width, canvas.height];
+    paper.getContext("2d")!.drawImage(canvas, 0, 0);
+    canvas.after(paper);
+  };
+  const printed = () => paper.remove();
+  addEventListener("beforeprint", print);
+  addEventListener("afterprint", printed);
 
   const landscape: Landscape = {
     update(change) {
@@ -326,6 +340,9 @@ export const mount: Mount = async (host, options) => {
       ended = true;
       cancelAnimationFrame(frame);
       size.disconnect();
+      removeEventListener("beforeprint", print);
+      removeEventListener("afterprint", printed);
+      paper.remove();
       canvas.removeEventListener("webglcontextlost", lost);
       gl.deleteBuffer(landBuffer);
       gl.deleteBuffer(lineBuffer);

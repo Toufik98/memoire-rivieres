@@ -90,6 +90,14 @@ test("B16, le lien se relit à l'identique ; un lien abîmé est signalé", () =
   assert.equal(decode(""), null);
   for (const wrong of ["?s=U251201001", "?s=U251201001&y=2022&d=02-30", "?s=<b>&y=2022&d=08-15", "?s=U251201001&y=2022&d=08-15&ref=1900-1930", "?s=U251201001&y=2022&d=08-15&v=autre", "?s=U251201001&y=2022&d=08-15&snap=%22"])
     assert.equal(decode(wrong), "broken", wrong);
+  // Lien entier, année ou station absente du site : c'est la réponse de l'API qui dit pourquoi.
+  for (const [search, station, year] of [["?s=U251201001&y=1850&d=08-15", "U251201001", 1850], ["?s=K4180010&y=2022&d=08-15", "K4180010", 2022]] as const) {
+    const found = decode(search);
+    assert.ok(found && found !== "broken");
+    assert.deepEqual([found.station, found.year], [station, year]);
+  }
+  assert.equal(decode("?s=U25120100&y=20222&d=08-15"), "broken");
+  assert.equal(decode("?s=U25120100&y=2022&d=08-15"), "broken");
 });
 
 test("constats : étés dans l'ordre des dates, toujours avec leur référence", () => {

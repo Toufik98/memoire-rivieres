@@ -13,7 +13,7 @@ export function encode(s: Shared, monthDay: string): string {
   return `?${parts.join("&")}`;
 }
 
-/** null sans paramètre ; "broken" si le lien est incomplet ou altéré. */
+/** null sans paramètre ; "broken" si le lien est incomplet ou altéré. Une station ou une année absente du site est refusée plus tard, avec sa raison. */
 export function decode(search: string): Shared | "broken" | null {
   const values = new URLSearchParams(search);
   if (!values.has("s")) return null;
@@ -21,7 +21,7 @@ export function decode(search: string): Shared | "broken" | null {
   const reference = REFERENCES.find((r) => r === values.get("ref")) ?? null;
   const tab = (Object.keys(TABS) as Tab[]).find((key) => TABS[key] === (values.get("v") ?? "profil"));
   const snap = values.get("snap");
-  if (!/^[A-Z0-9]{8,10}$/.test(values.get("s")!) || !/^(19|20)\d\d$/.test(values.get("y") ?? "") || day === null || !tab
+  if (!/^([A-Z0-9]{8}|[A-Z0-9]{10})$/.test(values.get("s")!) || !/^[12]\d{3}$/.test(values.get("y") ?? "") || day === null || !tab
     || (values.has("ref") && !reference) || (snap !== null && !/^[0-9a-f]{6,64}$/.test(snap))) return "broken";
   return { station: values.get("s")!, year: Number(values.get("y")), day, reference, tab, revision: snap };
 }

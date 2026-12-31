@@ -261,6 +261,22 @@ test.describe("module", () => {
     expect(await hide(false)).toBe(1);
   });
 
+  test("impression : une copie du dessin, jamais un cadre noir, retirée ensuite", async () => {
+    await open(page, SMALL, "front", 2022, AUGUST_15);
+    const { corner, tones, left } = await page.evaluate(() => {
+      const canvases = () => [...document.querySelectorAll<HTMLCanvasElement>("#scene canvas")];
+      dispatchEvent(new Event("beforeprint"));
+      const copy = canvases().at(-1)!, { data } = copy.getContext("2d")!.getImageData(0, 0, copy.width, copy.height);
+      const seen = new Set<string>();
+      for (let at = 0; at < data.length; at += 4) seen.add(data.slice(at, at + 3).join());
+      dispatchEvent(new Event("afterprint"));
+      return { corner: [...data.slice(0, 3)], tones: seen.size, left: canvases().length };
+    });
+    expect(corner).toEqual([220, 232, 232]);
+    expect(tones).toBeGreaterThan(50);
+    expect(left).toBe(1);
+  });
+
   test("Loire, 127 années : durées en émulation", async () => {
     const grid = await gridOf(page, LOIRE);
     test.skip(!grid, "la Loire n'est pas dans l'extrait de six stations");
