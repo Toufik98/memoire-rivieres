@@ -205,6 +205,74 @@ test("B14, clavier seul à 360 px, tableau égal au CSV", async ({ page }) => {
   expect(lines).toHaveLength(365);
 });
 
+/** Clique et lit dans la même tâche : ce que montre le volet au moment où il s'ouvre. */
+const openedNow = (page: Page, id: string) => page.locator(`#${id}`).evaluate((details) => {
+  details.querySelector("summary")!.click();
+  return { rows: details.querySelectorAll("tbody tr").length, text: details.querySelector(".scroll")!.textContent };
+});
+/** Compte les demandes d'une date et les retient jusqu'à l'appel de release. */
+async function heldDates(page: Page): Promise<{ asked: string[]; release: () => void }> {
+  const asked: string[] = [];
+  let release = () => {};
+  const free = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/dates/**", async (route) => { asked.push(route.request().url()); await free; await route.continue(); });
+  return { asked, release };
+}
+
+test("tableau de l'année : rempli dès le clic", async ({ page }) => {
+  await open(page);
+  expect((await openedNow(page, "tableau-annee")).rows).toBe(365);
+});
+
+test("tableau de la date : dit qu'il charge dès le clic, une seule demande", async ({ page }) => {
+  const { asked, release } = await heldDates(page);
+  await open(page);
+  expect(await openedNow(page, "tableau-date")).toEqual({ rows: 0, text: "Chargement…" });
+  await expect.poll(() => asked.length).toBe(1);
+  release();
+  await expect(page.locator("#table-date .here")).toContainText("8,688");
+  await expect(page.locator("#table-date")).not.toContainText("Chargement");
+  await page.locator("#tableau-date summary").click();
+  await expect(page.locator("#table-date")).toBeHidden();
+  expect((await openedNow(page, "tableau-date")).rows).toBeGreaterThan(50);
+  await page.waitForLoadState("networkidle");
+  expect(asked).toHaveLength(1);
+});
+
+test("tableau de la date : un échec s'écrit dans le volet, Réessayer le remplit", async ({ page }) => {
+  await page.route("**/dates/**", (route) => route.fulfill({ status: 503, body: "" }), { times: 1 });
+  await open(page);
+  await page.locator("#tableau-date summary").click();
+  await expect(page.locator("#table-date")).toContainText("n'a pas pu être chargée");
+  await page.locator("#table-date").getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.locator("#table-date .here")).toContainText("8,688");
+});
+
+test("tableau de la date : ouvert pendant le chargement d'un lien, il garde la sélection du lien", async ({ page }) => {
+  const { asked, release } = await heldDates(page);
+  let go = () => {};
+  const free = new Promise<void>((resolve) => { go = resolve; });
+  await page.route("**/years/1976**", async (route) => { await free; await route.continue(); });
+  await page.goto(at(DOUBS, 1976, "07-01"));
+  await expect(page.locator("body")).toHaveAttribute("aria-busy", "true");
+  expect((await openedNow(page, "tableau-date")).text).toBe("Chargement…");
+  go();
+  release();
+  await expect(answer(page)).toContainText("Le 1er juillet 1976");
+  await expect(page.locator("#table-date .here")).toContainText("1976");
+  expect(asked.map((url) => url.match(/dates\/([\d-]+)/)![1])).toEqual(["07-01"]);
+});
+
+test("les deux tableaux se remplissent aussi sans clic", async ({ page }) => {
+  const { asked, release } = await heldDates(page);
+  release();
+  await open(page);
+  await page.evaluate(() => { for (const details of document.querySelectorAll<HTMLDetailsElement>("#tableau-annee, #tableau-date")) details.open = true; });
+  await expect(page.locator("#table-annee tbody tr")).toHaveCount(365);
+  await expect(page.locator("#table-date .here")).toContainText("8,688");
+  expect(asked).toHaveLength(1);
+});
+
 for (const width of [320, 360, 768, 1024, 1440]) test(`aucun débordement, aucune cible trop petite à ${width} px`, async ({ page }) => {
   await flat(page); // Avec le relief : à 360 et 1440 px, dans landscape3d.spec.ts.
   for (const path of ["", at(OYAPOCK, 2005, "11-15", "&v=date"), "methode/", "en/"]) {

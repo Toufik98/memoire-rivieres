@@ -25,6 +25,10 @@ let meta: Meta | null = null;
 let grid: Grid | null = null;
 let promised: string | null = null;
 let notice = "";
+/** Ce qui est demandé et pas encore arrivé. */
+let awaited: Partial<typeof state> | "start" | null = null;
+/** Volets de tableau ouverts, ou que le clic en cours ouvre. */
+const panels = new Set<string>();
 
 class Refused extends Error {
   detail: { code?: string; from?: string; to?: string };
@@ -97,9 +101,13 @@ function render(announce = false): void {
   }
 }
 function tables(): void {
-  const { year, cut } = shown;
-  if ($<HTMLDetailsElement>("tableau-annee").open) $("table-annee").innerHTML = view.yearTable(year, `${state.year}-${monthDay(state.day)}`, lang);
-  if ($<HTMLDetailsElement>("tableau-date").open && cut) $("table-date").innerHTML = view.dateTable(cut, state.year, lang);
+  if (panels.has("tableau-annee")) $("table-annee").innerHTML = view.yearTable(shown.year, `${state.year}-${monthDay(state.day)}`, lang);
+  dateTable();
+}
+/** Sans données, le volet dit qu'il charge, ou pourquoi il n'a rien. */
+function dateTable(): void {
+  if (!panels.has("tableau-date")) return;
+  $("table-date").innerHTML = shown.cut ? view.dateTable(shown.cut, state.year, lang) : `<p>${awaited ? t.loading : notice}</p>`;
 }
 
 // ------------------------------------------------------------------ sélection
@@ -117,6 +125,7 @@ async function select(change: Partial<typeof state>, announce = true): Promise<v
       next.reference = other.default_reference;
   }
   notice = "";
+  awaited = null;
   if (!exists(next.year, next.day)) {
     notice = t.noLeapDay(next.year) + button("february28", t.seeFebruary28);
     wantedYear = { ...change, day: LEAP_DAY - 1 };
@@ -124,14 +133,17 @@ async function select(change: Partial<typeof state>, announce = true): Promise<v
   }
   const ref = `ref=${next.reference}`;
   document.body.setAttribute("aria-busy", "true");
+  awaited = change;
+  if (!shown.cut) dateTable();
   try {
     const needsYear = next.station !== shown.year.station || next.year !== shown.year.year || next.reference !== state.reference;
-    const cutNeeded = wide.matches || next.tab === "date" || $<HTMLDetailsElement>("tableau-date").open;
+    const cutNeeded = wide.matches || next.tab === "date" || panels.has("tableau-date");
     const [year, cut] = await Promise.all([
       needsYear ? get<Year>(`stations/${next.station}/years/${next.year}?${ref}`) : shown.year,
       cutNeeded ? get<DateCut>(`stations/${next.station}/dates/${monthDay(next.day)}?${ref}`) : null,
     ]);
     if (mine !== turn) return;
+    awaited = null;
     if (promised && promised !== year.revision) notice = t.revised;
     promised = null;
     shown = { year, cut };
@@ -141,6 +153,7 @@ async function select(change: Partial<typeof state>, announce = true): Promise<v
     void landscape();
   } catch (error) {
     if (mine !== turn) return;
+    awaited = null;
     const detail = error instanceof Refused ? error.detail : {};
     if (detail.code === "no_data_in_year") {
       const [first, last] = periodYears({ from: detail.from!, to: detail.to! });
@@ -246,10 +259,19 @@ for (const input of document.querySelectorAll<HTMLInputElement>("[name=reference
   input.addEventListener("change", () => void select({ reference: input.value as Reference }));
 for (const input of document.querySelectorAll<HTMLInputElement>("[name=echelle]"))
   input.addEventListener("change", () => { state.scale = input.value as ScaleKind; render(); });
-for (const id of ["tableau-annee", "tableau-date"]) $(id).addEventListener("toggle", () => {
-  if (id === "tableau-date" && !shown.cut) void select({});
+function openPanel(id: string): void {
+  if (panels.has(id)) return;
+  panels.add(id);
+  // Une sélection en route est redemandée avec la date en plus ; au départ, start s'en charge.
+  if (id === "tableau-date" && !shown.cut && awaited !== "start") void select(awaited ?? {});
   else tables();
-});
+}
+for (const id of ["tableau-annee", "tableau-date"]) {
+  const details = $<HTMLDetailsElement>(id);
+  // Écrit dès le clic : « toggle » n'arrive qu'après l'ouverture, qui montrerait un volet vide. Il reste utile aux autres façons d'ouvrir.
+  details.querySelector("summary")!.addEventListener("click", () => { if (!details.open) openPanel(id); });
+  details.addEventListener("toggle", () => { if (details.open) openPanel(id); else panels.delete(id); });
+}
 
 function openTab(tab: Tab): void { void select({ tab }, false); }
 for (const tab of document.querySelectorAll<HTMLElement>("[role=tab]")) {
@@ -307,6 +329,8 @@ $("copier").addEventListener("click", async () => {
 
 // ------------------------------------------------------------------ départ
 async function start(): Promise<void> {
+  awaited = "start";
+  dateTable();
   const link = decode(location.search);
   const change: Partial<typeof state> = {};
   if (link && link !== "broken") {
@@ -319,6 +343,7 @@ async function start(): Promise<void> {
     $("constats").innerHTML = explore.findings(meta, lang);
     controls.station.innerHTML = view.stationOptions(stations, state.station);
   } catch {
+    awaited = null;
     notice = t.error + button("retry", t.retry);
     retry = start;
     return render();
