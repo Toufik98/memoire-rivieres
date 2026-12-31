@@ -108,6 +108,17 @@ test("constats : étés dans l'ordre des dates, toujours avec leur référence",
   assert.match(html, /11 stations en août 13 stations en septembre 2 stations en novembre, les deux de Guyane/);
 });
 
+test("méthode : tous les critères du choix des stations, et la vraie raison de l'absence de la Seine", () => {
+  const section = (lang: "fr" | "en") => text(/<section id="stations">([\s\S]*?)<div class="scroll"/.exec(method(source, lang))![1]!);
+  // Mêmes seuils que choisir_panel, dans analyse/explorer.py.
+  for (const words of ["en service, ouvertes avant 1970", "au plus 2 % de leurs jours", "au moins 30 jours au même débit non nul", "huit stations les plus anciennes", "nulle ou faible", "au moins 95 % de jours", "au moins 14 000 km²", "au moins 90 % de jours", "sur le Loing et le Therain"]) assert.ok(section("fr").includes(words), words);
+  for (const words of ["still in service, opened before 1970", "at most 2% of their days", "30 days or more at the same non-zero flow", "eight oldest stations", "no or little declared human influence", "at least 95% of days", "at least 14,000 km²", "at least 90% of days", "on the Loing and the Therain"]) assert.ok(section("en").includes(words), words);
+  assert.doesNotMatch(section("fr") + section("en"), /aucune de ses stations|none of its stations/);
+  // Les stations citées sont bien dans le panel, et la Seine n'y est pas.
+  for (const code of ["F439000101", "H774202001"]) assert.ok(source.stations.some((s) => s.code === code), code);
+  assert.ok(!source.stations.some((s) => s.name.startsWith("La Seine")));
+});
+
 test("B10, vocabulaire de toutes les pages", () => {
   for (const html of [home(source, "fr"), home(source, "en"), method(source, "fr"), method(source, "en"), missing(source)]) {
     const words = text(html).replace("Ce site décrit le passé : ni alerte, ni prévision. Risque de crue : consultez Vigicrues.", "").replace("This site describes the past: no alerts, no forecasts. For flood risk, see Vigicrues.", "");
