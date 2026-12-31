@@ -39,6 +39,11 @@ La CI (`.github/workflows/ci.yml`) est écrite mais inactive ; son en-tête dit 
 
 Rythme prévu : une fois par semaine. `stale` passe à vrai 14 jours après la dernière vérification réussie.
 
+Si un import est refusé ou échoue :
+
+- l'instantané précédent, déjà contrôlé, reste servi, et `/health` ne change pas avant ces 14 jours ;
+- sur le serveur, `run-jobs` signale l'échec tout de suite et garde le détail dans le journal de la tâche.
+
 ## Données et limites
 
 Hub'Eau, base PHyC, Licence ouverte : [API Hydrométrie](https://hubeau.eaufrance.fr/page/api-hydrometrie). Choix, mesures et biais : [docs/donnees.md](docs/donnees.md).
