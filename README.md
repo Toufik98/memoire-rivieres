@@ -41,6 +41,7 @@ La CI (`.github/workflows/ci.yml`) lance ces contrôles sur chaque PR, puis publ
 - **API** (`api/app/features.py`) : lit un fichier préparé par station. Contrat, exemples et format du paysage : [docs/api.md](docs/api.md).
 - **Interface** (`web/`) : TypeScript compilé par `tsc`, HTML, SVG et canvas, aucune bibliothèque dans le navigateur. `src/chart.ts` dessine les deux coupes, `src/view.ts` et `src/explore.ts` écrivent le HTML, `src/app.ts` réagit. `src/landscape.ts` est le contrat du paysage 3D ; `src/topview.ts` le remplace sans WebGL.
 - **Première réponse** : le build l'écrit dans la page avec les mêmes fonctions, depuis trois réponses exactes de l'API gardées dans `web/reference/` (`doubs-2022.json`, `meta.json`, `stations.json`). `test.sh` compare la première à l'API ; après une révision du producteur, les remplacer ensemble.
+- **Liens partagés et moteurs** : `web/share.ts` écrit les balises, les données structurées et `sitemap.xml`. `cd web && npm run apercu` redessine les deux images d'aperçu ; à relancer si le profil ou la phrase change.
 
 Rythme prévu : une fois par semaine. `stale` passe à vrai 14 jours après la dernière vérification réussie.
 
