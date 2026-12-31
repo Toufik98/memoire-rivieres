@@ -117,7 +117,12 @@ Sur 23887 mois complets, la moyenne des jours retrouve le débit mensuel publié
 - **Groupe régional** : influence locale et générale nulle ou faible ; 8 plus anciennes par région hydrographique (1er caractère du code) ; au moins 95 % de jours renseignés dans la fenêtre ; candidates essayées par nombre de lignes décroissant, puis par bassin décroissant ; la première conforme est gardée.
 - **Grands cours d'eau** : bassin d'au moins 14 000 km², au moins 90 % de jours renseignés, cours d'eau absent du groupe régional ; on garde le plus grand bassin conforme par cours d'eau, influence indiquée.
 
-194 candidates ont été mesurées. Régions hydrographiques avec des stations en service mais absentes du panel : 1, 2, 3, 4, 7, 8, 9, G, R, Z. La Seine n'y est pas : aucune de ses stations n'a rempli ces critères.
+194 candidates ont été mesurées. Régions hydrographiques avec des stations en service mais absentes du panel : 1, 2, 3, 4, 7, 8, 9, G, R, Z.
+
+**La Seine n'y est pas, mais plusieurs de ses stations ont une série presque complète.** De 1970 à 2025, cinq ont plus de 99 % de jours renseignés et moins de 2 % de jours figés : Nod-sur-Seine, Plaines-Saint-Lange et Bar-sur-Seine (100 %), Courtenot (99,78 %) et Méry-sur-Seine (99,55 %). Le choix les écarte pour d'autres raisons :
+
+- **Une station par région.** Dans la région H, seule Nod-sur-Seine est parmi les huit plus anciennes peu influencées. Elle a 100 % de lignes, comme le Therain à Maysel, qui passe avant par son bassin (1 218 km² contre 371). Dans la région F, aucune station de la Seine n'est candidate ; le Loing à Épisy est gardé.
+- **Grands cours d'eau.** Les stations de la Seine à bassin d'au moins 14 000 km² n'ont pas assez de mesures : 38,64 % des jours au mieux, à Poissy.
 
 Début et Fin sont le premier et le dernier jour renseigné, lignes vides exclues.
 
