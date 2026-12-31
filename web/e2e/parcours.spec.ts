@@ -211,7 +211,7 @@ test("chaque étiquette tient dans son fond, donc la courbe ne la traverse pas",
     const out = await page.locator(".plate:visible").evaluateAll((all) => all.flatMap((plate) => {
       const text = plate.nextElementSibling!;
       const [a, b] = [plate.getBoundingClientRect(), text.getBoundingClientRect()];
-      return b.left >= a.left && b.right <= a.right ? [] : [text.textContent];
+      return b.left >= a.left && b.right <= a.right && getComputedStyle(text).stroke === "none" ? [] : [text.textContent];
     }));
     expect(out, `${path} à ${width}`).toEqual([]);
     expect(await page.locator(".plate:visible").count()).toBeGreaterThan(4);
