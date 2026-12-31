@@ -1,0 +1,38 @@
+# River memory
+
+[Français](README.md)
+
+On that day, was this river's flow low, usual or high for the time of year, and compared with which period?
+The site opens on a real case, then lets you change the river, date, year and reference period.
+
+This project describes the past: no alerts, no forecasts. For flood risk, see [Vigicrues](https://www.vigicrues.gouv.fr).
+
+## Start
+
+Requires Docker with Compose.
+
+```sh
+cp .env.example .env
+docker compose up -d --build --wait
+docker compose run --rm -e SOURCE_URL=sample memoire-rivieres-job-import   # six stations, no network
+```
+
+Open http://localhost:18900/projects/memoire-rivieres/en/. Stop with `docker compose --profile jobs down`; add `--volumes` to delete the data too.
+Without `-e SOURCE_URL=sample`, the import queries Hub'Eau for all 26 stations.
+
+## Test
+
+`./test.sh` builds both images, runs their tests, then tries two imports, an interrupted import and a rollback on the extract, without contacting Hub'Eau.
+With Node 24 or later, `cd web && npm ci && npx playwright install chromium`, then `E2E=1 ./test.sh` adds the full browser journey.
+`./scan.sh` then looks for secrets and known vulnerabilities.
+
+## Data
+
+Hub'Eau, PHyC database, Open Licence: [Hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie). The 26 stations were chosen for their long records; they do not represent every river in France.
+Typefaces: Literata 6.0.3 and Inter 6.0.2, SIL Open Font License 1.1.
+
+## Restore
+
+`docker compose run --rm memoire-rivieres-job-import python -m app.importer --restore` puts the previous snapshot back in service. `data.snapshot` in `/health` shows the change.
+
+Architecture, endpoints and data rules are described in [README.md](README.md).

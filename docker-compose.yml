@@ -1,0 +1,28 @@
+# Poste de travail : mêmes services qu'en production, construits ici, derrière un proxy local
+# qui sert le projet à son chemin public.
+name: memoire-rivieres
+services:
+  memoire-rivieres-web:
+    extends: {file: docker-compose.prod.yml, service: memoire-rivieres-web}
+    build: ./web
+    restart: 'no'
+
+  memoire-rivieres-api:
+    extends: {file: docker-compose.prod.yml, service: memoire-rivieres-api}
+    build: ./api
+    restart: 'no'
+
+  memoire-rivieres-job-import:
+    extends: {file: docker-compose.prod.yml, service: memoire-rivieres-job-import}
+
+  proxy:
+    image: caddy:2-alpine
+    ports: ['127.0.0.1:${PORT:-18900}:8080']
+    volumes: ['./Caddyfile.dev:/etc/caddy/Caddyfile:ro']
+    networks: [edge]
+
+networks:
+  edge:
+
+volumes:
+  data:
