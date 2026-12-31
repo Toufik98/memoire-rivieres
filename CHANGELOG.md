@@ -1,5 +1,10 @@
 # Changements
 
+## 1.0.2
+- Liens partagés : image d'aperçu en français et en anglais, avec le vrai profil du Doubs en 2022.
+- Moteurs de recherche : plan de site et données structurées, avec la source et sa licence.
+- Pied de page : l'auteur du projet.
+
 ## 1.0.1
 - Méthode : le choix des 26 stations est décrit en entier, en français et en anglais. La phrase « aucune station de la Seine ne remplissait ces critères » était fausse : plusieurs ont une série presque complète, mais le choix garde une station par région, et ses stations à grand bassin n'ont pas assez de mesures. Aucune station ni donnée ne change.
 

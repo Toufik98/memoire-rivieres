@@ -4,11 +4,34 @@ import { type Lang, type Meta, type Reference, REFERENCES, type Station, type Ye
 import * as explore from "./src/explore.ts";
 import { longDate, TEXT } from "./src/text.ts";
 import * as view from "./src/view.ts";
+import { type App, share, sitemap as write } from "./share.ts";
 
 export const BASE = "/projects/memoire-rivieres/";
 const SITE = "https://tferhat.com";
 const PATHS = { home: { fr: "", en: "en/" }, method: { fr: "methode/", en: "en/method/" }, missing: { fr: "", en: "en/" } } as const;
 export interface Source { year: Year; meta: Meta; stations: Station[] }
+const APP: App = {
+  root: SITE + BASE,
+  home: PATHS.home,
+  name: { fr: TEXT.fr.title, en: TEXT.en.title },
+  summary: {
+    fr: "Ce jour-là, le débit de cette rivière était-il bas, habituel ou haut pour la saison, et par rapport à quelle époque ?",
+    en: "On that day, was this river's flow low, usual or high for the time of year, and compared with which period?",
+  },
+  category: "EducationalApplication",
+  picture: {
+    fr: "Le Doubs à Besançon en 2022 : son débit jour après jour, sous la médiane et la plage habituelle de 1991-2020. Le 15 août, 8,69 m³/s.",
+    en: "The Doubs at Besançon in 2022: its flow day by day, against the median and the usual range of 1991-2020. On 15 August, 8.69 m³/s.",
+  },
+  data: [{
+    name: { fr: "API Hydrométrie, base PHyC", en: "Hydrometry API, PHyC database" },
+    description: { fr: "Débits moyens journaliers mesurés par les stations hydrométriques françaises.", en: "Daily average flows measured by French hydrometric stations." },
+    url: "https://hubeau.eaufrance.fr/page/api-hydrometrie",
+    by: { provider: { fr: "Hub'Eau", en: "Hub'Eau" } },
+    license: { fr: "Licence ouverte", en: "Open Licence" },
+  }],
+};
+export const sitemap = (): string => write(APP, [PATHS.home, PATHS.method]);
 
 /** Espaces insécables : ni signe double en début de ligne, ni nombre séparé de son unité. */
 const nb = (html: string) => html.replace(/(\d) (?=km|ans\b|jours\b|days\b|%|m³)/g, "$1\u00a0").replace(/ (?=[:;?!»])/g, "\u00a0").replace(/« /g, "«\u00a0");
@@ -34,9 +57,7 @@ function shell(source: Source, lang: Lang, page: keyof typeof PATHS, title: stri
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="theme-color" content="#dce8e8">
-${page === "missing" ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${SITE}${BASE}${PATHS[page][lang]}">
-<link rel="alternate" hreflang="fr" href="${SITE}${BASE}${PATHS[page].fr}">
-<link rel="alternate" hreflang="en" href="${SITE}${BASE}${PATHS[page].en}">`}
+${page === "missing" ? `<meta name="robots" content="noindex">` : share(APP, lang, PATHS[page], title, description)}
 <link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${BASE}fonts/literata-6.0.3.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${BASE}style.css">
@@ -53,6 +74,7 @@ ${body}
     : `This site describes the past: no alerts, no forecasts. For flood risk, see <a href="https://www.vigicrues.gouv.fr">Vigicrues</a>.`}</strong></p>
 <p>${fr ? "Hub'Eau, base PHyC, Licence ouverte. Extrait le" : "Hub'Eau, PHyC database, Open Licence. Extracted on"} <span id="extrait">${longDate(source.meta.checked_at, lang)}</span>. ${
   page !== "method" ? `<a href="${BASE}${PATHS.method[lang]}">${fr ? "Méthode et limites" : "Method and limits"}</a>` : `<a href="${BASE}${PATHS.home[lang]}">${fr ? "Retour aux rivières" : "Back to the rivers"}</a>`}</p>
+<p>${fr ? "Un projet de" : "A project by"} <a href="https://tferhat.com/me/">Toufik Ferhat</a>.</p>
 </footer>
 </body>
 </html>
@@ -120,9 +142,7 @@ export function home(source: Source, lang: Lang): string {
 </section>
 <section id="constats" class="wide-text">${nb(explore.findings(meta, lang))}</section>
 <script type="application/json" id="premier">${JSON.stringify({ name, year }).replace(/</g, "\\u003c")}</script>`;
-  return shell(source, lang, "home", t.title, fr
-    ? "Ce jour-là, le débit de cette rivière était-il bas, habituel ou haut pour la saison, et par rapport à quelle époque ?"
-    : "On that day, was this river's flow low, usual or high for the time of year, and compared with which period?", body,
+  return shell(source, lang, "home", t.title, APP.summary[lang], body,
   `<script type="module" src="${BASE}app/app.js"></script>\n${["chart", "data", "explore", "link", "text", "view"].map((m) => `<link rel="modulepreload" href="${BASE}app/${m}.js">\n`).join("")}`);
 }
 

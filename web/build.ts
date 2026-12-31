@@ -1,7 +1,7 @@
 /** Écrit les pages dans dist/, à côté des modules compilés par tsc. */
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { home, method, missing, type Source } from "./pages.ts";
+import { home, method, missing, sitemap, type Source } from "./pages.ts";
 
 const dist = join(import.meta.dirname, "dist");
 /** Réponses exactes de l'API, gardées pour écrire la première réponse, les constats et la liste des stations. */
@@ -17,3 +17,4 @@ write("en/index.html", home(source, "en"));
 write("methode/index.html", method(source, "fr"));
 write("en/method/index.html", method(source, "en"));
 write("404.html", missing(source));
+write("sitemap.xml", sitemap());

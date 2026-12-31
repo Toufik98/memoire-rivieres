@@ -109,7 +109,10 @@ test("B9, fins de série", async ({ page }) => {
   await expect(state(page)).toContainText("K4180010 est un code de site");
   await open(page, at(DOUBS, 2026, "08-15"));
   await expect(reading(page)).toContainText("Données encore révisables");
-  await expect(reading(page)).toContainText("Année en cours");
+  // Selon la date de l'import, 2026 est en cours ou finie : la page suit l'API.
+  const { summary } = await (await page.request.get(`api/v1/stations/${DOUBS}/years/2026`)).json();
+  if (summary.in_progress) await expect(reading(page)).toContainText("Année en cours");
+  else await expect(reading(page)).not.toContainText("Année en cours");
 });
 
 test("B11, qualité", async ({ page }) => {
