@@ -2,6 +2,11 @@
 # qui sert le projet à son chemin public.
 name: memoire-rivieres
 services:
+  memoire-rivieres-web:
+    extends: {file: docker-compose.prod.yml, service: memoire-rivieres-web}
+    build: ./web
+    restart: 'no'
+
   memoire-rivieres-api:
     extends: {file: docker-compose.prod.yml, service: memoire-rivieres-api}
     build: ./api

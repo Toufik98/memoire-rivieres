@@ -1,7 +1,9 @@
 # Mémoire des rivières
 
+[English](README.en.md)
+
 Ce jour-là, le débit de cette rivière était-il bas, habituel ou haut pour la saison, et par rapport à quelle époque ?
-Ce dépôt contient pour l'instant l'import et l'API ; l'interface reste à faire.
+Le site s'ouvre sur un cas réel, puis laisse changer la rivière, la date, l'année et l'époque de comparaison.
 
 Ce projet décrit le passé : ni alerte, ni prévision. Risque de crue : consultez [Vigicrues](https://www.vigicrues.gouv.fr).
 
@@ -15,7 +17,7 @@ docker compose up -d --build --wait
 docker compose run --rm -e SOURCE_URL=sample memoire-rivieres-job-import   # extrait de six stations, sans réseau
 ```
 
-L'API répond sur http://localhost:18900/projects/memoire-rivieres/api/v1/meta. Arrêter : `docker compose --profile jobs down`, avec `--volumes` pour effacer aussi les données.
+Ouvrir http://localhost:18900/projects/memoire-rivieres/ ; l'API répond sous `api/v1/`. Arrêter : `docker compose --profile jobs down`, avec `--volumes` pour effacer aussi les données.
 
 Pour les 26 stations, sans `-e SOURCE_URL=sample`, l'import interroge Hub'Eau (environ 80 appels, l'un après l'autre, en 5 minutes environ). Si `analyse/explorer.py` a déjà rempli `data/raw` :
 
@@ -25,8 +27,9 @@ docker compose run --rm -v "$PWD/data/raw:/raw:ro" -e SOURCE_URL=file:///raw mem
 
 ## Tester
 
-`./test.sh` construit l'image, lance ses tests, puis essaie sur l'extrait deux imports, un import tué en pleine écriture et un retour en arrière. Il ne contacte pas Hub'Eau et remplace l'instance locale.
+`./test.sh` construit les deux images, lance leurs tests, puis essaie sur l'extrait deux imports, un import tué en pleine écriture et un retour en arrière. Il ne contacte pas Hub'Eau et remplace l'instance locale.
 `FULL=1 ./test.sh` ajoute les 26 stations et les 735 491 lignes, depuis `data/raw`, qui n'est pas dans Git.
+Avec Node 24 ou plus, `cd web && npm ci && npx playwright install chromium`, puis `E2E=1 ./test.sh` ajoute le parcours complet dans un navigateur.
 `./scan.sh` cherche ensuite des secrets et des failles connues.
 La CI (`.github/workflows/ci.yml`) est écrite mais inactive ; son en-tête dit comment l'activer.
 
@@ -36,6 +39,8 @@ La CI (`.github/workflows/ci.yml`) est écrite mais inactive ; son en-tête dit 
 - **Bascule** : l'instantané n'est servi qu'une fois complet et contrôlé. Une erreur ou une coupure laisse l'ancien en service. Les deux derniers sont gardés, avec les réponses reçues.
 - **Calculs** (`api/app/hydro.py`) : en entiers, sans arrondi avant l'affichage.
 - **API** (`api/app/features.py`) : lit un fichier préparé par station. Contrat, exemples et format du paysage : [docs/api.md](docs/api.md).
+- **Interface** (`web/`) : TypeScript compilé par `tsc`, HTML, SVG et canvas, aucune bibliothèque dans le navigateur. `src/chart.ts` dessine les deux coupes, `src/view.ts` et `src/explore.ts` écrivent le HTML, `src/app.ts` réagit. `src/landscape.ts` est le contrat du paysage 3D ; `src/topview.ts` le remplace sans WebGL.
+- **Première réponse** : le build l'écrit dans la page avec les mêmes fonctions, depuis trois réponses exactes de l'API gardées dans `web/reference/` (`doubs-2022.json`, `meta.json`, `stations.json`). `test.sh` compare la première à l'API ; après une révision du producteur, les remplacer ensemble.
 
 Rythme prévu : une fois par semaine. `stale` passe à vrai 14 jours après la dernière vérification réussie.
 
@@ -52,6 +57,8 @@ Hub'Eau, base PHyC, Licence ouverte : [API Hydrométrie](https://hubeau.eaufranc
 - Un débit sous le 10e centile est bas pour la date, rien de plus.
 - L'année en cours et les jours non validés peuvent être révisés.
 - L'import s'arrête si une station perd plus de 1 % de ses lignes, même si le producteur les a retirées volontairement : il faut alors vérifier, puis changer `MAX_LOSS_PERCENT`.
+
+Polices servies par le site : Literata 6.0.3 et Inter 6.0.2, licence SIL Open Font 1.1 (`web/public/fonts/`).
 
 ## Restaurer
 
