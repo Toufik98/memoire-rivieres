@@ -17,7 +17,7 @@ docker compose run --rm -e SOURCE_URL=sample memoire-rivieres-job-import   # ext
 
 L'API répond sur http://localhost:18900/projects/memoire-rivieres/api/v1/meta. Arrêter : `docker compose --profile jobs down`, avec `--volumes` pour effacer aussi les données.
 
-Pour les 26 stations, sans `-e SOURCE_URL=sample`, l'import interroge Hub'Eau (78 appels au moins, l'un après l'autre). Si `analyse/explorer.py` a déjà rempli `data/raw` :
+Pour les 26 stations, sans `-e SOURCE_URL=sample`, l'import interroge Hub'Eau (environ 80 appels, l'un après l'autre, en 5 minutes environ). Si `analyse/explorer.py` a déjà rempli `data/raw` :
 
 ```sh
 docker compose run --rm -v "$PWD/data/raw:/raw:ro" -e SOURCE_URL=file:///raw memoire-rivieres-job-import
@@ -28,6 +28,7 @@ docker compose run --rm -v "$PWD/data/raw:/raw:ro" -e SOURCE_URL=file:///raw mem
 `./test.sh` construit l'image, lance ses tests, puis essaie sur l'extrait deux imports, un import tué en pleine écriture et un retour en arrière. Il ne contacte pas Hub'Eau et remplace l'instance locale.
 `FULL=1 ./test.sh` ajoute les 26 stations et les 735 491 lignes, depuis `data/raw`, qui n'est pas dans Git.
 `./scan.sh` cherche ensuite des secrets et des failles connues.
+La CI (`.github/workflows/ci.yml`) est écrite mais inactive ; son en-tête dit comment l'activer.
 
 ## Fonctionnement
 
