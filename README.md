@@ -31,7 +31,7 @@ docker compose run --rm -v "$PWD/data/raw:/raw:ro" -e SOURCE_URL=file:///raw mem
 `FULL=1 ./test.sh` ajoute les 26 stations et les 735 491 lignes, depuis `data/raw`, qui n'est pas dans Git.
 Avec Node 24 ou plus, `cd web && npm ci && npx playwright install chromium`, puis `E2E=1 ./test.sh` ajoute le parcours complet dans un navigateur.
 `./scan.sh` cherche ensuite des secrets et des failles connues.
-La CI (`.github/workflows/ci.yml`) lance ces contrôles sur chaque PR ; son en-tête dit comment activer le déploiement.
+La CI (`.github/workflows/ci.yml`) lance ces contrôles sur chaque PR, puis publie et déploie à chaque fusion sur `main`.
 
 ## Fonctionnement
 
