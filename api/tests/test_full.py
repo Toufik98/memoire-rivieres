@@ -72,7 +72,8 @@ def test_findings(full, results):
     months, change = (finding["resultat"] for finding in results["constats"][1:])
     found = read("/meta")["findings"]
     # L'Oyapock, dont la référence 1991-2020 est désactivée, est écarté : parts publiées dans docs/donnees.md.
-    assert found["lowest_summers"]["stations"] == 25
+    assert found["lowest_summers"]["stations"] == 25 and [s["code"] for s in found["lowest_summers"]["excluded"]] == ["6020000101"]
+    assert {s["code"] for s in read("/stations") if s["default_reference"] != "1991-2020"} == {"6020000101"}
     assert {s["year"]: s["percent"] for s in found["lowest_summers"]["years"]} == {1976: 52.5, 1990: 33.3, 2003: 31.2, 2022: 49.9}
     assert found["low_months"] == {"8": 11, "9": 13, "11": 2}
     stations = {station["code"]: station for station in read("/stations")}

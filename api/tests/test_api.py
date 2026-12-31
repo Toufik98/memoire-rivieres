@@ -3,6 +3,9 @@ import csv
 import io
 import json
 import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 import pytest
@@ -80,13 +83,42 @@ def test_reference_states(get):
 
 def test_disabled_reference_gives_flows_without_comparison(get):
     """L'Oyapock n'a que 74 % des valeurs à une date de 1991-2020."""
-    answer = get(f"/stations/{OYAPOCK}/years/2022")
+    answer = get(f"/stations/{OYAPOCK}/years/2022", ref="1991-2020")
     assert answer["reference"]["status"] == "disabled" and answer["reference"]["min_percent"] == 74
     assert any(d["m3s"] for d in answer["days"])
     assert all(d[key] is None for d in answer["days"] for key in ("p10", "median", "p90", "class"))
-    dates = get(f"/stations/{OYAPOCK}/dates/08-15")
+    dates = get(f"/stations/{OYAPOCK}/dates/08-15", ref="1991-2020")
     assert dates["thresholds"] is None and all(entry["class"] is None for entry in dates["years"])
-    assert get(f"/stations/{OYAPOCK}/years/2022", ref="1971-2000")["days"][0]["median"] is not None
+
+
+def test_default_reference(get):
+    """Sans ref, chaque station s'ouvre sur sa première référence utilisable : l'interface n'a rien à deviner."""
+    defaults = {station["code"]: station["default_reference"] for station in get("/stations")}
+    assert defaults == dict.fromkeys(defaults, "1991-2020") | {OYAPOCK: "1971-2000"}
+    for code, ref in defaults.items():
+        for path in ("years/2000", "dates/08-15"):
+            answer = get(f"/stations/{code}/{path}")
+            assert answer == get(f"/stations/{code}/{path}", ref=ref) and answer["reference"]["status"] != "disabled"
+
+
+def test_validation_state(get):
+    """« Encore révisables » : année en cours et précédente. Avant, seulement le nombre de jours non validés."""
+    def state(code, year):
+        summary = get(f"/stations/{code}/years/{year}")["summary"]
+        return summary["revisable"], summary["unvalidated_days"], summary["filled"] - summary["status_days"].get("validated", 0)
+    found = {(code, year): state(code, year) for code in (DOUBS, SAONE, LAY, OYAPOCK) for year in range(1990, 2027)}
+    assert all(unvalidated == expected for _, unvalidated, expected in found.values())
+    assert not any(revisable for (_, year), (revisable, *_) in found.items() if year < 2025)
+    assert all(revisable == (unvalidated > 0) for (_, year), (revisable, unvalidated, _) in found.items() if year == 2025)
+    assert all(revisable for (_, year), (revisable, *_) in found.items() if year == 2026)
+    assert found[OYAPOCK, 2022] == (False, 1, 1) and found[DOUBS, 2025] == (False, 0, 0)
+    assert {revisable for (_, year), (revisable, *_) in found.items() if year == 2025} == {True, False}
+
+
+def test_excluded_station_is_named(get):
+    found = get("/meta")["findings"]["lowest_summers"]
+    assert found["stations"] == 5 and found["excluded"] == [
+        {"code": OYAPOCK, "name": "L'Oyapock à Saint-Georges [Saut Maripa]", "reason": "reference_disabled"}]
 
 
 def test_b7_site_code(get):
@@ -184,6 +216,44 @@ def test_csv_whole_period_and_gaps(client):
     rows = list(csv.DictReader(io.StringIO(client.get(f"{API}/stations/{LAY}/export.csv").content.decode("utf-8-sig"))))
     assert (rows[0]["date"], rows[-1]["date"]) == ("1968-01-01", "2026-12-30") and len(rows) == 21549
     assert sum(row["m3s"] == "" for row in rows) == 21549 - 20916 and sum(row["m3s"] == "0.000" for row in rows) == 43
+
+
+def test_csv_encodings(client):
+    """Même contenu avec ou sans gzip, et une empreinte par encodage."""
+    url = f"{API}/stations/{DOUBS}/export.csv"
+    answers = {asked: client.get(url, headers={"Accept-Encoding": asked}) for asked in ("gzip, br", "identity", "gzip;q=0", "br;q=1, GZIP;q=0.5")}
+    assert [answer.headers.get("content-encoding") for answer in answers.values()] == ["gzip", None, None, "gzip"]
+    assert len({answer.content for answer in answers.values()}) == 1 and {a.headers["vary"] for a in answers.values()} == {"Accept-Encoding"}
+    packed, plain = answers["gzip, br"], answers["identity"]
+    assert int(packed.headers["content-length"]) * 5 < len(plain.content) and packed.headers["etag"] != plain.headers["etag"]
+    for asked, answer in (("gzip", packed), ("identity", plain)):
+        again = client.get(url, headers={"Accept-Encoding": asked, "If-None-Match": answer.headers["etag"]})
+        assert again.status_code == 304 and again.headers["vary"] == "Accept-Encoding"
+
+
+def test_exports_wait_without_blocking_the_rest(client, monkeypatch):
+    """Un export à la fois ; cinquante en attente n'occupent aucun des 40 fils qui servent les autres réponses."""
+    running, most, gate, original = [], [], threading.Event(), features.table
+
+    def slow(*args):
+        running.append(1)
+        most.append(len(running))
+        gate.wait(20)
+        running.pop()
+        return original(*args)
+    monkeypatch.setattr(features, "table", slow)
+    url = f"{API}/stations/{DOUBS}/export.csv?from=2022-01-01&to=2022-01-31"
+    with client, ThreadPoolExecutor(60) as pool:
+        exports = [pool.submit(client.get, url) for _ in range(50)]
+        try:
+            while not most:
+                time.sleep(0.01)
+            others = [pool.submit(client.get, f"{API}/stations/{DOUBS}/{path}") for path in ("years/2022", "landscape", "dates/08-15")]
+            assert [other.result(timeout=10).status_code for other in others] == [200] * 3
+            assert client.get(url + "x").status_code == 422  # un refus n'attend pas son tour
+        finally:
+            gate.set()
+        assert {export.result(timeout=20).status_code for export in exports} == {200} and max(most) == 1 and len(most) == 50
 
 
 @pytest.mark.parametrize(("path", "params", "status", "code"), [

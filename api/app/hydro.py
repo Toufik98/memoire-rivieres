@@ -76,6 +76,11 @@ def availability(found: list[Threshold]) -> dict:
     return {"status": status, "min_percent": 100 * count // possible, "least_covered_date": MMDD[rank]}
 
 
+def default_reference(references: dict[str, dict]) -> str:
+    """Première période qui n'est pas désactivée. À défaut, 1991-2020 et son état « disabled »."""
+    return next((name for name in REFERENCES if references[name]["status"] != "disabled"), next(iter(REFERENCES)))
+
+
 def flow_class(flow: int | None, threshold: Threshold | None) -> str | None:
     """Comparaison avant tout arrondi. Un débit égal au seuil est dans la plage habituelle."""
     if flow is None or threshold is None or threshold[0] is None:

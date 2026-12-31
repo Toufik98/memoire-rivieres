@@ -7,7 +7,7 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
 - Débits en **m³/s**. `null` : pas de valeur publiée. `0` : débit nul publié. Ne jamais remplacer l'un par l'autre.
 - Valeurs exactes (débits à 3 décimales, seuils à 4) : l'arrondi appartient à l'affichage, et `class` est calculée avant.
 - `period` va du premier au dernier jour qui a une valeur. Un `null` à l'intérieur est un trou ; à l'extérieur, la station ne mesurait pas ou pas encore.
-- `ref` vaut `1991-2020` (par défaut) ou `1971-2000`.
+- `ref` vaut `1991-2020` ou `1971-2000`. Sans `ref`, l'API prend le `default_reference` de la station ; `reference` dit toujours laquelle a servi.
 
 | Champ | Valeurs |
 | --- | --- |
@@ -27,7 +27,7 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
 | `partial` | 80 à 89 | « Référence partielle : au moins {min_percent} % des valeurs » |
 | `disabled` | moins de 80 | aucun seuil, aucune classe ; les débits restent servis |
 
-`min_percent` est arrondi vers le bas. Une seule référence est désactivée : l'Oyapock en 1991-2020 (74 %). Comme c'est la période par défaut, l'interface doit y proposer 1971-2000 (partielle, 89 %).
+`min_percent` est arrondi vers le bas. Une seule référence est désactivée : l'Oyapock en 1991-2020 (74 %). Cette station s'ouvre donc sur 1971-2000 (partielle, 89 %).
 
 **Refus** : toujours `{"detail": {"code", "message", …}}`. L'interface traduit à partir de `code` ; `message` est en français, sauf celui d'`invalid_parameter`, qui peut être en anglais.
 
@@ -60,7 +60,8 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
  "period":{"from":"1900-01-01","to":"2026-12-30"},"stations":26,"rows":735491,"empty_rows":2618,
  "rules":{"window_days":15,"normal_percent":90,"partial_percent":80,"complete_year_days":350,"flat_run_days":30,"stale_after_days":14},
  "findings":{
-  "lowest_summers":{"reference":"1991-2020","from_year":1970,"to_year":2025,"stations":25,"years":[
+  "lowest_summers":{"reference":"1991-2020","from_year":1970,"to_year":2025,"stations":25,
+   "excluded":[{"code":"6020000101","name":"L'Oyapock à Saint-Georges [Saut Maripa]","reason":"reference_disabled"}],"years":[
    {"year":1976,"station_days":2958,"below_p10":1552,"percent":52.5},{"year":1990,"station_days":3050,"below_p10":1015,"percent":33.3},
    {"year":2003,"station_days":3050,"below_p10":951,"percent":31.2},{"year":2022,"station_days":3042,"below_p10":1519,"percent":49.9}]},
   "low_months":{"8":11,"9":13,"11":2},
@@ -70,7 +71,7 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
 
 - `checked_at` : date à afficher (« Extrait le », « Dernière vérification réussie le »).
 - `sample` : vrai si l'extrait de test est en service. L'interface doit alors le dire.
-- `findings` est recalculé à chaque import. `lowest_summers.years` est trié par date, exprès : ne pas en faire un classement, et toujours écrire « par rapport à 1991-2020 ». L'Oyapock n'y compte pas, sa référence étant désactivée : d'où 25 stations.
+- `findings` est recalculé à chaque import. `lowest_summers.years` est trié par date, exprès : ne pas en faire un classement, et toujours écrire « par rapport à 1991-2020 ». `stations` est le dénominateur à afficher, `excluded` les stations écartées et leur raison : ici 25 stations, sans l'Oyapock, dont la référence 1991-2020 est désactivée.
 
 ## `GET /api/v1/stations`
 
@@ -81,6 +82,7 @@ Liste des 26 stations. Un élément :
  "lat":47.24027,"lon":6.02996,"basin_km2":4690.0,"group":"regional","influence":{"local":"none","general":"none"},
  "period":{"from":"1921-01-01","to":"2026-12-30"},"filled_days":38682,"zero_days":0,"complete_years":104,
  "gap_count":3,"longest_gap":{"from":"1968-05-01","to":"1968-05-31","days":31},"flat_runs":[],"low_month":8,"high_month":12,
+ "default_reference":"1991-2020",
  "references":{
   "1991-2020":{"status":"normal","min_percent":100,"least_covered_date":"01-01","june_to_september_median_m3s":29.3945},
   "1971-2000":{"status":"normal","min_percent":100,"least_covered_date":"01-01","june_to_september_median_m3s":28.5275}}}
@@ -96,13 +98,17 @@ Liste des 26 stations. Un élément :
 {"station":"U251201001","year":2022,"period":{"from":"1921-01-01","to":"2026-12-30"},
  "reference":{"from":1991,"to":2020,"window_days":15,"status":"normal","min_percent":100},
  "days":[…,{"date":"2022-08-15","m3s":8.688,"p10":11.9964,"median":22.4295,"p90":98.3732,"class":"below_p10","status":"validated","method":"computed","quality":"good"},…],
- "summary":{"days":365,"filled":365,"complete":true,"in_progress":false,"revisable":false,"status_days":{"validated":365},"flat_runs":[]},
+ "summary":{"days":365,"filled":365,"complete":true,"in_progress":false,"revisable":false,"unvalidated_days":0,"status_days":{"validated":365},"flat_runs":[]},
  "revision":"1cf08c2efb6f"}
 ```
 
 - `days` contient tous les jours du calendrier, 365 ou 366, dans l'ordre. Le 29 février n'y est que les années bissextiles.
 - Une année entièrement vide au milieu de la période répond 200 avec des `null` (la Bourbre de 1911 à 1962, et en 1980). Avant ou après la période : 404 `no_data_in_year`.
-- `complete` : année finie d'au moins 350 jours. `in_progress` : pas finie à la date d'extraction. `revisable` : en cours, ou au moins un jour non validé.
+- `complete` : année finie d'au moins 350 jours. `in_progress` : pas finie à la date d'extraction.
+- **Validation**, dans cet ordre :
+  1. `revisable` vrai : « Données encore révisables ». Seulement l'année en cours, et la précédente s'il y reste des jours non validés.
+  2. sinon, `unvalidated_days` supérieur à 0 : « {n} jours non encore validés par le producteur ».
+  3. sinon, rien : tous les jours renseignés sont validés.
 - `revision` : empreinte de cette réponse, donc de la station, de l'année et de la référence. C'est elle qu'il faut mettre dans `snap=` : `snapshot` change chaque semaine même sans révision.
 
 ## `GET /api/v1/stations/{code}/dates/{mm-jj}?ref=`
@@ -153,4 +159,4 @@ U251201001,2022-08-14,6.517,16,validated,8,computed,20,good
 U251201001,2022-08-15,8.688,16,validated,8,computed,20,good
 ```
 
-Jour sans valeur : `m3s` et codes vides. Les seuils n'y sont pas. Série entière de la Loire : 2,9 Mo.
+Jour sans valeur : `m3s` et codes vides. Les seuils n'y sont pas. La réponse est compressée si le client accepte gzip. Le serveur prépare un export à la fois : les suivants attendent, sans ralentir les autres accès.

@@ -221,6 +221,7 @@ def describe(station: dict, file: dict) -> dict:
         "period": {"from": file["from"], "to": file["to"]}, "filled_days": sum(filled), "zero_days": cells.count(0),
         "complete_years": sum(days >= COMPLETE_DAYS and first + n <= file["ended_year"] for n, days in enumerate(filled)),
         "gap_count": len(gaps), "longest_gap": max(gaps, key=lambda gap: gap["days"], default=None), "flat_runs": file["flat_runs"],
+        "default_reference": hydro.default_reference(file["references"]),
         "low_month": min(months, key=months.get, default=None), "high_month": max(months, key=months.get, default=None),
         "references": {name: {key: value for key, value in reference.items() if key != "thresholds"}
                        for name, reference in file["references"].items()}}
@@ -247,6 +248,7 @@ def summers(file: dict) -> Iterator[tuple[int, int, int]]:
 
 def findings(stations: list[dict], totals: dict[int, list[int]]) -> dict:
     """Constats recalculés à chaque import, pour ne jamais contredire les graphiques."""
+    excluded = [station for station in stations if station["references"]["1991-2020"]["status"] == "disabled"]
     lowest = sorted(totals, key=lambda year: -totals[year][1] / totals[year][0])[:4]
     months = [station["low_month"] for station in stations]
     change = []
@@ -259,7 +261,8 @@ def findings(stations: list[dict], totals: dict[int, list[int]]) -> dict:
     return {
         "lowest_summers": {
             "reference": "1991-2020", "from_year": min(totals), "to_year": max(totals),
-            "stations": sum(station["references"]["1991-2020"]["status"] != "disabled" for station in stations),
+            "stations": len(stations) - len(excluded),
+            "excluded": [{"code": station["code"], "name": station["name"], "reason": "reference_disabled"} for station in excluded],
             "years": [{"year": year, "station_days": totals[year][0], "below_p10": totals[year][1],
                        "percent": round(100 * totals[year][1] / totals[year][0], 1)} for year in sorted(lowest)]},
         "low_months": {str(month): months.count(month) for month in sorted(set(months))},

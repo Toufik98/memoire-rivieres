@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import zlib
 from calendar import isleap
 from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
@@ -10,7 +11,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from anyio import CapacityLimiter, to_thread
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi import Path as PathParameter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,6 +24,8 @@ VERSION = os.environ.get("APP_VERSION", "dev")
 STALE_AFTER = timedelta(days=14)
 # Les fichiers changent une fois par semaine ; après cinq minutes, l'ETag évite de les renvoyer.
 CACHE = "public, max-age=300"
+# Un export à la fois, hors du groupe de fils qui sert les autres réponses.
+EXPORTS = CapacityLimiter(1)
 router = APIRouter()
 
 ReferenceName = Literal["1991-2020", "1971-2000"]
@@ -86,6 +90,7 @@ class Station(Model):
     flat_runs: list[FlatRun]
     low_month: Annotated[int | None, Field(description="Mois au débit médian le plus bas, 1991-2020")]
     high_month: int | None
+    default_reference: Annotated[ReferenceName, Field(description="Référence servie sans ref : la première qui n'est pas désactivée")]
     references: dict[ReferenceName, Availability]
 
 
@@ -114,7 +119,8 @@ class Summary(Model):
     filled: int
     complete: Annotated[bool, Field(description="Année finie d'au moins 350 jours renseignés")]
     in_progress: Annotated[bool, Field(description="L'année n'était pas finie à l'extraction")]
-    revisable: Annotated[bool, Field(description="Année en cours, ou au moins un jour non validé")]
+    revisable: Annotated[bool, Field(description="Année en cours, ou année précédente avec des jours non validés")]
+    unvalidated_days: Annotated[int, Field(description="Jours renseignés que le producteur n'a pas encore validés")]
     status_days: dict[Status, int]
     flat_runs: list[FlatRun]
 
@@ -181,12 +187,19 @@ class Summer(Model):
     percent: float
 
 
+class Excluded(Model):
+    code: str
+    name: str
+    reason: Literal["reference_disabled"]
+
+
 class LowestSummers(Model):
     """Les quatre étés (juin à septembre) où la part de jours sous le 10e centile est la plus forte, par date et sans classement."""
     reference: ReferenceName
     from_year: int
     to_year: int
-    stations: Annotated[int, Field(description="Stations dont la référence n'est pas désactivée")]
+    stations: Annotated[int, Field(description="Dénominateur : stations dont la référence n'est pas désactivée")]
+    excluded: list[Excluded]
     years: list[Summer]
 
 
@@ -296,16 +309,17 @@ def located(code: str, kind: str) -> Path:
     return file
 
 
-def answer(request: Request, seed: str, build, media_type: str = "application/json", **headers: str) -> Response:
-    """Réponse avec un ETag tiré des données, de la version et de la question ; 304 sans rien calculer."""
+def cached(request: Request, seed: str) -> tuple[dict, bool]:
+    """En-têtes de cache, avec un ETag tiré des données, de la version et de la question ; vrai si le client l'a déjà."""
     etag = f'"{hashlib.sha256(f"{VERSION}|{seed}|{request.url.path}?{request.url.query}".encode()).hexdigest()[:32]}"'
-    headers |= {"ETag": etag, "Cache-Control": CACHE}
     asked = [tag.strip().removeprefix("W/") for tag in request.headers.get("if-none-match", "").split(",")]
-    if etag in asked or "*" in asked:
-        return Response(status_code=304, headers=headers)
-    content = build()
-    kind = Response if isinstance(content, bytes) else StreamingResponse
-    return kind(content, media_type=media_type, headers=headers)
+    return {"ETag": etag, "Cache-Control": CACHE}, etag in asked or "*" in asked
+
+
+def answer(request: Request, seed: str, build) -> Response:
+    """Réponse JSON, ou 304 sans rien calculer."""
+    headers, known = cached(request, seed)
+    return Response(status_code=304, headers=headers) if known else Response(build(), media_type="application/json", headers=headers)
 
 
 def prepared(request: Request, file: Path) -> Response:
@@ -358,11 +372,12 @@ def year_of(code: str, file: dict, year: int, ref: str) -> bytes:
         if fields["status"]:
             status_days[fields["status"]] = status_days.get(fields["status"], 0) + 1
     filled, in_progress = sum(status_days.values()), year > file["ended_year"]
+    unvalidated = filled - status_days.get("validated", 0)
     return dump({
         "station": code, "year": year, "period": {"from": file["from"], "to": file["to"]}, "reference": reference, "days": days,
         "summary": {"days": len(days), "filled": filled, "complete": filled >= COMPLETE_DAYS and not in_progress,
-                    "in_progress": in_progress, "revisable": in_progress or status_days.get("validated", 0) < filled,
-                    "status_days": status_days,
+                    "in_progress": in_progress, "revisable": in_progress or (year == file["ended_year"] and unvalidated > 0),
+                    "unvalidated_days": unvalidated, "status_days": status_days,
                     "flat_runs": [run for run in file["flat_runs"] if run["from"] <= f"{year}-12-31" and run["to"] >= f"{year}-01-01"]}})
 
 
@@ -402,7 +417,7 @@ NO_DATA = {503: {"model": Problem, "description": "Aucune donnée importée"}}
 REFUSED = NO_DATA | {404: {"model": Problem, "description": "Station inconnue, ou aucune donnée dans cette période (bornes jointes)"},
                      422: {"model": Problem, "description": "Paramètre invalide, ou code de site à la place d'un code de station"}}
 Code = Annotated[str, PathParameter(description="Code de station Hub'Eau, 10 caractères")]
-Ref = Annotated[ReferenceName, Query(description="Période de référence")]
+Ref = Annotated[ReferenceName | None, Query(description="Période de référence ; sinon, default_reference de la station")]
 
 
 @router.get("/meta", response_model=Meta, responses=NO_DATA)
@@ -428,23 +443,23 @@ def stations(request: Request) -> Response:
 
 
 @router.get("/stations/{code}/years/{year}", response_model=Year, responses=REFUSED)
-def year(request: Request, code: Code, year: Annotated[int, PathParameter(ge=1, le=9999)], ref: Ref = "1991-2020") -> Response:
+def year(request: Request, code: Code, year: Annotated[int, PathParameter(ge=1, le=9999)], ref: Ref = None) -> Response:
     """Profil d'une année. Une année sans aucune valeur au milieu de la période est rendue vide, pas refusée."""
     file, seed = parsed(located(code, "stations"))
     if not int(file["from"][:4]) <= year <= int(file["to"][:4]):
         raise problem(404, "no_data_in_year", f"Pas de données en {year}. Cette station : {file['from']} à {file['to']}.",
                       **{"from": file["from"], "to": file["to"]})
-    return answer(request, seed, lambda: year_of(code, file, year, ref))
+    return answer(request, seed, lambda: year_of(code, file, year, ref or hydro.default_reference(file["references"])))
 
 
 @router.get("/stations/{code}/dates/{mmdd}", response_model=Dates, responses=REFUSED)
 def dates(request: Request, code: Code, mmdd: Annotated[str, PathParameter(description="mm-jj, 02-29 compris")],
-          ref: Ref = "1991-2020") -> Response:
+          ref: Ref = None) -> Response:
     """La même date, année après année."""
     file, seed = parsed(located(code, "stations"))
     if mmdd not in hydro.RANK:
         raise problem(422, "invalid_date", "La date s'écrit mm-jj, par exemple 08-15.", parameter="mmdd")
-    return answer(request, seed, lambda: dates_of(code, file, mmdd, ref))
+    return answer(request, seed, lambda: dates_of(code, file, mmdd, ref or hydro.default_reference(file["references"])))
 
 
 @router.get("/stations/{code}/landscape", response_model=Landscape, responses=REFUSED)
@@ -459,12 +474,9 @@ def day_of(text: str, name: str) -> str:
         raise problem(422, "invalid_date", "La date s'écrit aaaa-mm-jj et doit exister.", parameter=name) from None
 
 
-@router.get("/stations/{code}/export.csv", response_class=Response,
-            responses=REFUSED | {200: {"content": {"text/csv": {}}, "description": "Une ligne par jour, m³/s et codes qualité"}})
-def export(request: Request, code: Code,
-           begin: Annotated[str | None, Query(alias="from", description="aaaa-mm-jj")] = None,
-           end: Annotated[str | None, Query(alias="to", description="aaaa-mm-jj")] = None) -> Response:
-    """Débits de la station. Les bornes sont ramenées à sa période."""
+def asked_days(code: Code, begin: Annotated[str | None, Query(alias="from", description="aaaa-mm-jj")] = None,
+               end: Annotated[str | None, Query(alias="to", description="aaaa-mm-jj")] = None) -> tuple[dict, str, str, str]:
+    """Fichier de la station, son empreinte et les bornes ramenées à sa période."""
     file, seed = parsed(located(code, "stations"))
     first = day_of(begin, "from") if begin is not None else file["from"]
     last = day_of(end, "to") if end is not None else file["to"]
@@ -474,5 +486,38 @@ def export(request: Request, code: Code,
     if first > last:
         raise problem(404, "no_data_in_period", f"Pas de données. Cette station : {file['from']} à {file['to']}.",
                       **{"from": file["from"], "to": file["to"]})
-    return answer(request, seed, lambda: table(code, file, first, last), "text/csv; charset=utf-8",
-                  **{"Content-Disposition": f'attachment; filename="debits-{code}-{first}-{last}.csv"'})
+    return file, seed, first, last
+
+
+def packed(code: str, file: dict, first: str, last: str) -> bytes:
+    """CSV compressé : dix fois moins de mémoire que le texte tant que le client le reçoit."""
+    deflate = zlib.compressobj(6, wbits=31)
+    return b"".join([*(deflate.compress(lines.encode()) for lines in table(code, file, first, last)), deflate.flush()])
+
+
+def unpacked(raw: bytes) -> Iterator[bytes]:
+    inflate = zlib.decompressobj(31)
+    while raw:
+        yield inflate.decompress(raw, 65536)
+        raw = inflate.unconsumed_tail
+
+
+def accepts_gzip(header: str) -> bool:
+    found = re.search(r"(?:^|,)\s*gzip\s*(?:;\s*q=([0-9.]+))?\s*(?:,|$)", header.lower())
+    return bool(found) and (found[1] or "1").strip("0.") != ""
+
+
+@router.get("/stations/{code}/export.csv", response_class=Response,
+            responses=REFUSED | {200: {"content": {"text/csv": {}}, "description": "Une ligne par jour, m³/s et codes qualité"}})
+async def export(request: Request, code: Code, asked: Annotated[tuple, Depends(asked_days)]) -> Response:
+    """Débits de la station. Les bornes sont ramenées à sa période."""
+    file, seed, first, last = asked
+    gzip = accepts_gzip(request.headers.get("accept-encoding", ""))
+    headers, known = cached(request, f"{seed}|{gzip}")
+    headers |= {"Vary": "Accept-Encoding", "Content-Disposition": f'attachment; filename="debits-{code}-{first}-{last}.csv"'}
+    if known:
+        return Response(status_code=304, headers=headers)
+    raw = await to_thread.run_sync(packed, code, file, first, last, limiter=EXPORTS)
+    if gzip:
+        return Response(raw, media_type="text/csv; charset=utf-8", headers=headers | {"Content-Encoding": "gzip"})
+    return StreamingResponse(unpacked(raw), media_type="text/csv; charset=utf-8", headers=headers)
