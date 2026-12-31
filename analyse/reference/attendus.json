@@ -1,0 +1,421 @@
+{
+ "regles": {
+  "unite": "resultat_l_s est en litres par seconde ; diviser par 1000 pour des m³/s",
+  "valeur_vide": "une ligne sans résultat ne compte pas comme un jour renseigné",
+  "seuils": "années 1991 à 2020 ; pour chaque date, tous les jours à 7 rangs ou moins dans un calendrier bissextile de 366 rangs (le 29 février est le rang 60, le 1er janvier suit le 31 décembre) ; quantiles à interpolation linéaire, m³/s",
+  "ete": "du 1er juin au 30 septembre",
+  "site_K4180010": "code_station vide = série rattachée au site entier"
+ },
+ "station": "U251201001",
+ "jours_renseignes_1991_2020": 10958,
+ "fevrier_29_renseignes_1991_2022": 8,
+ "module_1991_2020_m3s": 100.404,
+ "mediane_par_mois_1991_2020_m3s": {
+  "1": 108.745,
+  "2": 97.28,
+  "3": 107.3615,
+  "4": 65.6035,
+  "5": 60.09,
+  "6": 41.172,
+  "7": 26.362,
+  "8": 22.6135,
+  "9": 28.866,
+  "10": 45.161,
+  "11": 70.6355,
+  "12": 112.1765
+ },
+ "seuils_m3s": {
+  "01-01": {
+   "valeurs": 450,
+   "p10": 35.3918,
+   "mediane": 150.3445,
+   "p90": 454.8956
+  },
+  "02-28": {
+   "valeurs": 428,
+   "p10": 46.0277,
+   "mediane": 105.375,
+   "p90": 344.8765
+  },
+  "02-29": {
+   "valeurs": 428,
+   "p10": 46.7709,
+   "mediane": 107.2075,
+   "p90": 344.8765
+  },
+  "03-01": {
+   "valeurs": 428,
+   "p10": 48.3899,
+   "mediane": 112.9925,
+   "p90": 347.9365
+  },
+  "08-15": {
+   "valeurs": 450,
+   "p10": 11.9964,
+   "mediane": 22.4295,
+   "p90": 98.3732
+  }
+ },
+ "seuils_1971_2000_m3s": {
+  "donnees": "U251201001_1971-1990.csv, puis U251201001.csv jusqu'en 2000 ; même règle",
+  "01-01": {
+   "valeurs": 450,
+   "p10": 30.5436,
+   "mediane": 103.5,
+   "p90": 377.3567
+  },
+  "02-28": {
+   "valeurs": 428,
+   "p10": 38.8231,
+   "mediane": 71.0,
+   "p90": 346.0267
+  },
+  "02-29": {
+   "valeurs": 428,
+   "p10": 38.8231,
+   "mediane": 73.401,
+   "p90": 311.9192
+  },
+  "03-01": {
+   "valeurs": 428,
+   "p10": 38.5465,
+   "mediane": 75.0,
+   "p90": 302.0928
+  },
+  "08-15": {
+   "valeurs": 450,
+   "p10": 12.3896,
+   "mediane": 18.9015,
+   "p90": 63.5054
+  }
+ },
+ "ete_2022": {
+  "jours": 122,
+  "sous_p10": 76
+ },
+ "site_K4180010": {
+  "lignes": 60,
+  "jours": 20
+ },
+ "conversion": {
+  "257000 L/s": 257.0
+ },
+ "etat_des_references": {
+  "regle": "part de valeurs présentes à la date la moins fournie de l'année (fenêtre de 15 jours, 450 valeurs possibles, 428 si elle contient le 29 février) : 90 % ou plus, « normale » ; de 80 à moins de 90 %, « partielle », à afficher avec la mention « Référence partielle » et le pourcentage ; moins de 80 %, « désactivée »",
+  "donnees": "data/derive/debits.parquet pour toutes les stations ; les CSV de ce dossier ne permettent de refaire que le Doubs",
+  "stations": {
+   "5041000101": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.5,
+     "date_la_moins_fournie": "02-22"
+    },
+    "1991-2020": {
+     "etat": "partielle",
+     "pct": 86.67,
+     "date_la_moins_fournie": "05-09"
+    }
+   },
+   "6020000101": {
+    "1971-2000": {
+     "etat": "partielle",
+     "pct": 89.95,
+     "date_la_moins_fournie": "02-22"
+    },
+    "1991-2020": {
+     "etat": "désactivée",
+     "pct": 74.67,
+     "date_la_moins_fournie": "10-13"
+    }
+   },
+   "A443064001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "B315002001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "D015652001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "02-03"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "09-04"
+    }
+   },
+   "E540031001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "F439000101": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "H774202001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 99.78,
+     "date_la_moins_fournie": "05-03"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "I202101001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "J421191001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 99.77,
+     "date_la_moins_fournie": "02-22"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "K322201001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "10-28"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "L441171001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "L700061001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "05-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "M530001010": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "N300161010": {
+    "1971-2000": {
+     "etat": "partielle",
+     "pct": 82.22,
+     "date_la_moins_fournie": "08-07"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "07-18"
+    }
+   },
+   "O200001001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "P238001001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 99.78,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "Q916461001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "S421401001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "02-13"
+    }
+   },
+   "U251201001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "U430001001": {
+    "1971-2000": {
+     "etat": "partielle",
+     "pct": 89.56,
+     "date_la_moins_fournie": "07-15"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 99.56,
+     "date_la_moins_fournie": "07-15"
+    }
+   },
+   "V177401001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.5,
+     "date_la_moins_fournie": "02-22"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "V720001001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 100.0,
+     "date_la_moins_fournie": "01-01"
+    }
+   },
+   "W233521001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "01-08"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 96.67,
+     "date_la_moins_fournie": "01-08"
+    }
+   },
+   "X211401001": {
+    "1971-2000": {
+     "etat": "normale",
+     "pct": 99.78,
+     "date_la_moins_fournie": "10-29"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 96.22,
+     "date_la_moins_fournie": "05-15"
+    }
+   },
+   "Y643401001": {
+    "1971-2000": {
+     "etat": "partielle",
+     "pct": 89.78,
+     "date_la_moins_fournie": "01-01"
+    },
+    "1991-2020": {
+     "etat": "normale",
+     "pct": 92.89,
+     "date_la_moins_fournie": "10-05"
+    }
+   }
+  }
+ }
+}

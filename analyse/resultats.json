@@ -1,0 +1,3496 @@
+{
+ "sources": {
+  "hubeau": {
+   "producteur": "Service central Vigicrues et producteurs locaux, base PHyC",
+   "diffuseur": "Hub'Eau (OFB, BRGM)",
+   "fiche_data_gouv": "https://www.data.gouv.fr/dataservices/hubeau-hydrometrie",
+   "licence": "Licence ouverte Etalab",
+   "conditions": "https://hubeau.eaufrance.fr/page/conditions-generales"
+  },
+  "archives": {
+   "fiche_data_gouv": "https://www.data.gouv.fr/datasets/donnees-aux-stations-hydrometriques",
+   "licence": "Licence Ouverte v2.0 (lov2)",
+   "teste_le": "2026-12-31T11:25:43+00:00",
+   "liens": [
+    {
+     "ressource": "add9d606-fe04-462e-9153-1bbfacfe5aa0",
+     "titre": "codes%20observations%20hydro.pdf",
+     "description": "",
+     "url": "https://data.ofb.fr/catalogue/data-eaufrance/api/records/2b5ab7c3-f0d3-4653-9fd5-cfb133a914fb/attachments/codes%20observations%20hydro.pdf",
+     "modifiee_le": "2024-06-14T07:54:33+00:00",
+     "http": 200,
+     "constat": "page HTML à la place du fichier (« Requête non autorisée »)"
+    },
+    {
+     "ressource": "c17b0762-7268-49c0-9041-15f820d7d5fe",
+     "titre": "Télécharger stations.tar",
+     "description": "",
+     "url": "https://mel.din.developpement-durable.gouv.fr/mdrive/index.php/s/tmYeJn4eWXY4HNd",
+     "modifiee_le": "2025-04-15T17:21:17.069293+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "f607bf36-acd6-4473-9111-d57cec0506ef",
+     "titre": "Télécharger stations.tar",
+     "description": "",
+     "url": "https://mel.din.developpement-durable.gouv.fr/mdrive/index.php/s/qrrxQ7ZkQkj6ryW",
+     "modifiee_le": "2025-04-14T23:32:08.897148+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "cac703b6-bc92-4bf4-a201-a2727aa530b2",
+     "titre": "stationshydro.csv",
+     "description": "",
+     "url": "https://data.ofb.fr/catalogue/data-eaufrance/api/records/2b5ab7c3-f0d3-4653-9fd5-cfb133a914fb/attachments/stationshydro.csv",
+     "modifiee_le": "2025-06-20T12:00:54+00:00",
+     "http": 200,
+     "constat": "page HTML à la place du fichier (« Requête non autorisée »)"
+    },
+    {
+     "ressource": "426a86ed-4115-42fd-a277-b990eb19983a",
+     "titre": "Stations 0-9 et A-G",
+     "description": "",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/5YcNJGMmLXqcDLP",
+     "modifiee_le": "2025-07-28T02:07:54.978910+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "80380f6b-a8f3-43ee-bc19-8c108aa176ca",
+     "titre": "Stations H-N",
+     "description": "",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/rooX3dJ6wwc9Fe7",
+     "modifiee_le": "2026-10-21T06:39:40+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "11509199-3529-49f7-8113-0f03d95aa206",
+     "titre": "Stations O-U",
+     "description": "",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/H3YFdkQK2gsx4p9",
+     "modifiee_le": "2025-08-24T02:08:26.777880+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "10722415-6d5d-4cb7-a1f0-d0fb51c92f44",
+     "titre": "Stations V-Z",
+     "description": "",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/KR94LCkdZDDKiC3",
+     "modifiee_le": "2025-08-24T03:43:02.395945+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "915a2ec5-f360-4c47-93c5-a8a710aba133",
+     "titre": "Télécharger depuis un site web",
+     "description": "liste des stations comprenant code, libellé, type, coordonnées",
+     "url": "https://data.ofb.fr/catalogue/data-eaufrance/api/records/2b5ab7c3-f0d3-4653-9fd5-cfb133a914fb/attachments/stations.csv",
+     "modifiee_le": "2026-11-24T14:48:00+00:00",
+     "http": 200,
+     "constat": "page HTML à la place du fichier (« Requête non autorisée »)"
+    },
+    {
+     "ressource": "a279ed72-692d-4f74-9b21-d6106022f7c4",
+     "titre": "Télécharger au format tar",
+     "description": "",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/kNFXxqrpA4CsZfe",
+     "modifiee_le": "2026-05-13T09:20:14.763284+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "d1d2f3f2-55f6-4eb7-b20d-e80fb088059f",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par 0 à 9",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/AcdANJytrNy7Hrs",
+     "modifiee_le": "2026-12-29T14:27:19.446263+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "74e5a696-a636-4d30-92b1-7f5d2ecbc8ea",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par A à E",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/qCcoDTJ9gaALQc2",
+     "modifiee_le": "2026-12-30T05:42:05.742382+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "bf663e6e-b699-4fec-9d43-b91b47b17f3c",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par F à J",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/Y2oAEKmf7BPExyR",
+     "modifiee_le": "2026-12-29T19:47:35.272719+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "b5d7872b-540c-4444-acfd-525464c2b870",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par P à T",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/RL4eqXnmL3ciZGy",
+     "modifiee_le": "2026-12-29T22:06:46.773809+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "afd712e4-149b-449b-a429-b99397e7cf54",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par U à Z",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/J79dFNWbbZFi6CK",
+     "modifiee_le": "2026-12-30T05:25:46.647436+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "212867fb-0f75-4751-93d2-1f39aa85056d",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par K à N",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/JABp59e9tTySeRR",
+     "modifiee_le": "2026-12-28T20:31:13.421288+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    },
+    {
+     "ressource": "6f5648cd-af7b-4b61-810a-f429e26fa78d",
+     "titre": "Télécharger au format tar",
+     "description": "Stations dont le code commence par O",
+     "url": "https://bnum.din.gouv.fr/mdrive/index.php/s/SaT3wXMkMnCwwrd",
+     "modifiee_le": "2026-12-29T13:35:29.571431+00:00",
+     "http": 404,
+     "constat": "partage introuvable"
+    }
+   ]
+  },
+  "fichiers": {
+   "stations": {
+    "fichier": "stations.json.gz",
+    "octets": 636153,
+    "sha256": "743de6ef1cbd9dcd42d0ca8a130d2f40d47ae24f2a3916aef21871b45856c5a8",
+    "extrait_le": "2026-12-31T11:05:28+00:00",
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/referentiel/stations?size=10000",
+    "lignes": 6578
+   },
+   "sites": {
+    "fichier": "sites.json.gz",
+    "octets": 735473,
+    "sha256": "e3af497d2f5d1bda421dfb70a0334868bfe4b400581e510fcbe0ed33fc7b98f5",
+    "extrait_le": "2026-12-31T11:05:30+00:00",
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/referentiel/sites?size=10000",
+    "lignes": 9358
+   },
+   "QmnJ/5041000101-1960": {
+    "fichier": "QmnJ/5041000101-1960.json.gz",
+    "octets": 113407,
+    "sha256": "f3089f035ea75c5cdbec36cc13f4a4986f6fa1fbc1f1f5036a4aa45a98c7960f",
+    "extrait_le": "2026-12-31T11:07:19+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=5041000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/5041000101-2000": {
+    "fichier": "QmnJ/5041000101-2000.json.gz",
+    "octets": 70386,
+    "sha256": "d160c47988b13473a5face9bcef05fd8b45d01ed83fda7f51493a192327f0650",
+    "extrait_le": "2026-12-31T11:07:23+00:00",
+    "lignes": 9065,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=5041000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/6020000101-1960": {
+    "fichier": "QmnJ/6020000101-1960.json.gz",
+    "octets": 95959,
+    "sha256": "e8bce414d9888519fdeb20b47c3c4a7439abfdd775aeba33b5fee94124f140ad",
+    "extrait_le": "2026-12-31T11:07:29+00:00",
+    "lignes": 12785,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=6020000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/6020000101-2000": {
+    "fichier": "QmnJ/6020000101-2000.json.gz",
+    "octets": 66773,
+    "sha256": "658468ec2be2f6d67e34ca55a03b2a90a1344d8a5b7c4a5f20dd94703f49838b",
+    "extrait_le": "2026-12-31T11:07:32+00:00",
+    "lignes": 8779,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=6020000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/A443064001-1960": {
+    "fichier": "QmnJ/A443064001-1960.json.gz",
+    "octets": 93298,
+    "sha256": "db569efca88185f22ec2edcccb9c94e24f1a9230aac74e1cb3afa2a8d50ba978",
+    "extrait_le": "2026-12-31T11:07:36+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=A443064001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/A443064001-2000": {
+    "fichier": "QmnJ/A443064001-2000.json.gz",
+    "octets": 66354,
+    "sha256": "e64f8fd847460ca387ab6675f3aec82b0a0feab8b3be533c4d7e139b675b1983",
+    "extrait_le": "2026-12-31T11:07:39+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=A443064001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/B315002001-1960": {
+    "fichier": "QmnJ/B315002001-1960.json.gz",
+    "octets": 89365,
+    "sha256": "d687013d0cfaae2209535a725cd1748a7c3defdc93264ce228e1f7414171ec5e",
+    "extrait_le": "2026-12-31T11:07:44+00:00",
+    "lignes": 13276,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=B315002001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/B315002001-2000": {
+    "fichier": "QmnJ/B315002001-2000.json.gz",
+    "octets": 66709,
+    "sha256": "38a7da40fc66718935c8927435064dffef8ab6eb7a38b82672cd0aaf0c72c187",
+    "extrait_le": "2026-12-31T11:07:46+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=B315002001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/D015652001-1960": {
+    "fichier": "QmnJ/D015652001-1960.json.gz",
+    "octets": 71680,
+    "sha256": "dd9ba8127128cdfc88794ee76c8781debb59ee1101a2c7dcc7359634c8240508",
+    "extrait_le": "2026-12-31T11:07:51+00:00",
+    "lignes": 13879,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=D015652001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/D015652001-2000": {
+    "fichier": "QmnJ/D015652001-2000.json.gz",
+    "octets": 58935,
+    "sha256": "fd0b93788ef9b7ec8a5ca7c5640be6bfc75cf8ffbdc23133253152a67195df61",
+    "extrait_le": "2026-12-31T11:07:54+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=D015652001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/E540031001-1960": {
+    "fichier": "QmnJ/E540031001-1960.json.gz",
+    "octets": 72028,
+    "sha256": "59692162527c21e7effc42499297875b4a295419da8692117422151bd0049680",
+    "extrait_le": "2026-12-31T11:07:59+00:00",
+    "lignes": 13879,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=E540031001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/E540031001-2000": {
+    "fichier": "QmnJ/E540031001-2000.json.gz",
+    "octets": 61922,
+    "sha256": "d0ce921eca206c15da67d0bf010283afed6403bac4918e5917fadf074ce00528",
+    "extrait_le": "2026-12-31T11:08:01+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=E540031001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/F439000101-1960": {
+    "fichier": "QmnJ/F439000101-1960.json.gz",
+    "octets": 88539,
+    "sha256": "a5c4a1845489d0520be009e81e3b6633b848849398df07f6492bfdb1363e6575",
+    "extrait_le": "2026-12-31T11:08:07+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=F439000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/F439000101-2000": {
+    "fichier": "QmnJ/F439000101-2000.json.gz",
+    "octets": 64495,
+    "sha256": "fe4832d028c2f1d5a58aa6adfac6dc4b6e2a93b76f1eaa0c6a3e34ad0acd6fbd",
+    "extrait_le": "2026-12-31T11:08:10+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=F439000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/H774202001-1960": {
+    "fichier": "QmnJ/H774202001-1960.json.gz",
+    "octets": 71516,
+    "sha256": "82e3752707ba56aa2debd44547aef5c933c2a6765afb004ff77a6d6049a921c5",
+    "extrait_le": "2026-12-31T11:08:23+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=H774202001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/H774202001-2000": {
+    "fichier": "QmnJ/H774202001-2000.json.gz",
+    "octets": 61214,
+    "sha256": "a357886bcea9babe94d169fffb988fc0aaef79d43079fcf53612c13ba4c73c0d",
+    "extrait_le": "2026-12-31T11:08:26+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=H774202001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/I202101001-1960": {
+    "fichier": "QmnJ/I202101001-1960.json.gz",
+    "octets": 62953,
+    "sha256": "2bf7df68b85ffcdfcdd02dd4184dd2fcd37aba14d57cbd23d9d7b99e4db4d41d",
+    "extrait_le": "2026-12-31T11:08:31+00:00",
+    "lignes": 11047,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=I202101001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/I202101001-2000": {
+    "fichier": "QmnJ/I202101001-2000.json.gz",
+    "octets": 57478,
+    "sha256": "3d07fa486ea1b401461aff254640b6b87bfe88bcdc768decd2849e581d988eda",
+    "extrait_le": "2026-12-31T11:08:33+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=I202101001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/J421191001-1960": {
+    "fichier": "QmnJ/J421191001-1960.json.gz",
+    "octets": 65147,
+    "sha256": "55c671418cde4f9d6a36c3172920601daa612a295b3e6c58657a88bcdd116989",
+    "extrait_le": "2026-12-31T11:08:39+00:00",
+    "lignes": 11321,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=J421191001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/J421191001-2000": {
+    "fichier": "QmnJ/J421191001-2000.json.gz",
+    "octets": 60435,
+    "sha256": "bb5bf2c69dfbd25e5351a3fafa2b4c7d3cc721989a0a0a639e7426ee6cfd23fb",
+    "extrait_le": "2026-12-31T11:08:44+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=J421191001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/K322201001-1960": {
+    "fichier": "QmnJ/K322201001-1960.json.gz",
+    "octets": 63457,
+    "sha256": "80685341028ad0e51f7864096c6eba6f335c715c7b83990751667868682ee10e",
+    "extrait_le": "2026-12-31T11:08:48+00:00",
+    "lignes": 12783,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=K322201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/K322201001-2000": {
+    "fichier": "QmnJ/K322201001-2000.json.gz",
+    "octets": 61394,
+    "sha256": "0f9f5694505f72ce27390e58c154fbead14f3154f7d4dae6783725ae74388467",
+    "extrait_le": "2026-12-31T11:08:51+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=K322201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/L441171001-1960": {
+    "fichier": "QmnJ/L441171001-1960.json.gz",
+    "octets": 70712,
+    "sha256": "f68945ddee2dfce990745707275eafb4866d3bea269fecd04f28ce0503a9b5f7",
+    "extrait_le": "2026-12-31T11:08:56+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L441171001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/L441171001-2000": {
+    "fichier": "QmnJ/L441171001-2000.json.gz",
+    "octets": 61487,
+    "sha256": "c82de90159d4f942453bf1bec03c73cd3ecf880f0f86b1bea4077c24fe2f25ef",
+    "extrait_le": "2026-12-31T11:09:00+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L441171001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/L700061001-1960": {
+    "fichier": "QmnJ/L700061001-1960.json.gz",
+    "octets": 98113,
+    "sha256": "af3566c607a59941e4ab63206eeb00dbfa12ce1827210bdd087afd57c392b471",
+    "extrait_le": "2026-12-31T11:09:05+00:00",
+    "lignes": 14560,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L700061001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/L700061001-2000": {
+    "fichier": "QmnJ/L700061001-2000.json.gz",
+    "octets": 70167,
+    "sha256": "4a524b2e5f782381314a5318d808a5b06a8b957f7c6b6e49ef05c544fd64d9f5",
+    "extrait_le": "2026-12-31T11:09:08+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L700061001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/5041000101-1800": {
+    "fichier": "QmnJ/5041000101-1800.json.gz",
+    "octets": 23033,
+    "sha256": "5830baf97f5791cce6d91247a7c5fcb67d3616bb701ac487e05b81b9435320e0",
+    "extrait_le": "2026-12-31T11:09:52+00:00",
+    "lignes": 2956,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=5041000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/5041000101-1800": {
+    "fichier": "QmM/5041000101-1800.json.gz",
+    "octets": 7370,
+    "sha256": "5dd63a076bc47878e77d5cc454eef27851e36d4fa94b9b1f98379e8ba343f4b6",
+    "extrait_le": "2026-12-31T11:09:53+00:00",
+    "lignes": 892,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=5041000101&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/6020000101-1800": {
+    "fichier": "QmnJ/6020000101-1800.json.gz",
+    "octets": 277,
+    "sha256": "471eeb236631f1849a35819969978431b718026ab75b7ea329fea674aff99580",
+    "extrait_le": "2026-12-31T11:09:54+00:00",
+    "lignes": 17,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=6020000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/6020000101-1800": {
+    "fichier": "QmM/6020000101-1800.json.gz",
+    "octets": 6124,
+    "sha256": "e7df51893f78edc5eaeae118ac3b7a20c7f16459a398134dec73c8d72371ec41",
+    "extrait_le": "2026-12-31T11:09:54+00:00",
+    "lignes": 834,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=6020000101&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/A443064001-1800": {
+    "fichier": "QmnJ/A443064001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:09:55+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=A443064001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/A443064001-1800": {
+    "fichier": "QmM/A443064001-1800.json.gz",
+    "octets": 5802,
+    "sha256": "22f2dbc6a77a9616d59d63575b0f4010cb80a5932e2f68ddc4e69ff1670e77e3",
+    "extrait_le": "2026-12-31T11:09:56+00:00",
+    "lignes": 803,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=A443064001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/B315002001-1800": {
+    "fichier": "QmnJ/B315002001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:09:56+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=B315002001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/B315002001-1800": {
+    "fichier": "QmM/B315002001-1800.json.gz",
+    "octets": 5468,
+    "sha256": "79cb62315adc396e56c131e4a0bd9ce4bf8ef6711894bf2d3d16438195f5d719",
+    "extrait_le": "2026-12-31T11:09:58+00:00",
+    "lignes": 759,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=B315002001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/D015652001-1800": {
+    "fichier": "QmnJ/D015652001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:09:58+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=D015652001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/D015652001-1800": {
+    "fichier": "QmM/D015652001-1800.json.gz",
+    "octets": 5125,
+    "sha256": "ae5507e24c4c6816510f15c939c364c52ee617b9baffefd529e24a8bf04ee603",
+    "extrait_le": "2026-12-31T11:09:59+00:00",
+    "lignes": 779,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=D015652001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/E540031001-1800": {
+    "fichier": "QmnJ/E540031001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:10:00+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=E540031001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/E540031001-1800": {
+    "fichier": "QmM/E540031001-1800.json.gz",
+    "octets": 5374,
+    "sha256": "9e6ee4ad94df5ed9012eee0322c75e3d10b3c410d6e0a69384baca8cd66f6523",
+    "extrait_le": "2026-12-31T11:10:00+00:00",
+    "lignes": 779,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=E540031001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/F439000101-1800": {
+    "fichier": "QmnJ/F439000101-1800.json.gz",
+    "octets": 16986,
+    "sha256": "c76d333e63d181dcb43eba5e39288836dabd82da66ef1119094b75d14f4128e5",
+    "extrait_le": "2026-12-31T11:10:02+00:00",
+    "lignes": 4017,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=F439000101&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/F439000101-1800": {
+    "fichier": "QmM/F439000101-1800.json.gz",
+    "octets": 6488,
+    "sha256": "0ef89df67abf281b8d7030b9f13f9b582180f9afcbaa214a910fa34988ffb87b",
+    "extrait_le": "2026-12-31T11:10:03+00:00",
+    "lignes": 935,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=F439000101&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/H774202001-1800": {
+    "fichier": "QmnJ/H774202001-1800.json.gz",
+    "octets": 16368,
+    "sha256": "f149e11c48179b93ed3d1085f4f804e41d3a82ac9ae9a0b0e6603732ed3b6294",
+    "extrait_le": "2026-12-31T11:10:06+00:00",
+    "lignes": 4352,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=H774202001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/H774202001-1800": {
+    "fichier": "QmM/H774202001-1800.json.gz",
+    "octets": 6364,
+    "sha256": "48df697eeed04816fa3ffed8f1112c3c460ec6c24246e4313bcff98cd5a8b498",
+    "extrait_le": "2026-12-31T11:10:06+00:00",
+    "lignes": 946,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=H774202001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/I202101001-1800": {
+    "fichier": "QmnJ/I202101001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:10:11+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=I202101001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/I202101001-1800": {
+    "fichier": "QmM/I202101001-1800.json.gz",
+    "octets": 4417,
+    "sha256": "2a65815db83d46d4ea17b6780668bf20cec681212a019ef3a51b59b870ae5864",
+    "extrait_le": "2026-12-31T11:10:14+00:00",
+    "lignes": 684,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=I202101001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/J421191001-1800": {
+    "fichier": "QmnJ/J421191001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:10:14+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=J421191001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/J421191001-1800": {
+    "fichier": "QmM/J421191001-1800.json.gz",
+    "octets": 4653,
+    "sha256": "92ee005905282e4b157a0efda12cfe861a404388bd055afff1fee427190cc50c",
+    "extrait_le": "2026-12-31T11:10:15+00:00",
+    "lignes": 694,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=J421191001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/K322201001-1800": {
+    "fichier": "QmnJ/K322201001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:10:15+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=K322201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/K322201001-1800": {
+    "fichier": "QmM/K322201001-1800.json.gz",
+    "octets": 5108,
+    "sha256": "8bc90eb2fbfa34c0b3fad0d2436c33ed250a04d21e13cb27e2bab0045a235e4b",
+    "extrait_le": "2026-12-31T11:10:16+00:00",
+    "lignes": 743,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=K322201001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/L441171001-1800": {
+    "fichier": "QmnJ/L441171001-1800.json.gz",
+    "octets": 3272,
+    "sha256": "51b405f87bcfefa44336aea4aa0063990b52eaa5fea8bb164227c312fdf66a8c",
+    "extrait_le": "2026-12-31T11:10:16+00:00",
+    "lignes": 730,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L441171001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/L441171001-1800": {
+    "fichier": "QmM/L441171001-1800.json.gz",
+    "octets": 5519,
+    "sha256": "7cf95658040927e085ca69e0bbbe8fec968dc10147d4a89e28408a733397d512",
+    "extrait_le": "2026-12-31T11:10:17+00:00",
+    "lignes": 827,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L441171001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/L700061001-1800": {
+    "fichier": "QmnJ/L700061001-1800.json.gz",
+    "octets": 7162,
+    "sha256": "cd05be1e6579420b29608c734a868d4ffd19c9016ef6eb84bba2cbd5695bcc8b",
+    "extrait_le": "2026-12-31T11:10:18+00:00",
+    "lignes": 1857,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L700061001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmM/L700061001-1800": {
+    "fichier": "QmM/L700061001-1800.json.gz",
+    "octets": 6239,
+    "sha256": "c7312b5d1349f4fb7d4a94653a0d456ef4da3a2465de04c58c5845b5b1670867",
+    "extrait_le": "2026-12-31T11:10:19+00:00",
+    "lignes": 825,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=L700061001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/M530001010-1800": {
+    "fichier": "QmnJ/M530001010-1800.json.gz",
+    "octets": 113142,
+    "sha256": "bd4e50e269ad502c2c3dedcd47bb72f6380269371dc682cbce82efa6b5e9b668",
+    "extrait_le": "2026-12-31T11:10:27+00:00",
+    "lignes": 21914,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=M530001010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/M530001010-1960": {
+    "fichier": "QmnJ/M530001010-1960.json.gz",
+    "octets": 82318,
+    "sha256": "34ac9209734c83e739a6ce681ec9f98938e4654b9a6ec766361054033e5e38ba",
+    "extrait_le": "2026-12-31T11:10:30+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=M530001010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/M530001010-2000": {
+    "fichier": "QmnJ/M530001010-2000.json.gz",
+    "octets": 73859,
+    "sha256": "a25c04bc4ab1ad936313c826d0eb9c80e1fcc1a1214e2743b84d5ced429ca8d7",
+    "extrait_le": "2026-12-31T11:10:35+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=M530001010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/M530001010-1800": {
+    "fichier": "QmM/M530001010-1800.json.gz",
+    "octets": 11282,
+    "sha256": "f36992213d90f106007314646731512cd7bab5afb76d31e38be4e1703be85bf0",
+    "extrait_le": "2026-12-31T11:10:38+00:00",
+    "lignes": 1523,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=M530001010&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/N300161010-1800": {
+    "fichier": "QmnJ/N300161010-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:10:39+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=N300161010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/N300161010-1960": {
+    "fichier": "QmnJ/N300161010-1960.json.gz",
+    "octets": 64939,
+    "sha256": "ec8d8a4b22b9c672c944bdd4cb9bdcec207b40d4d717dc7f012e381eaaf8dac5",
+    "extrait_le": "2026-12-31T11:10:42+00:00",
+    "lignes": 11688,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=N300161010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/N300161010-2000": {
+    "fichier": "QmnJ/N300161010-2000.json.gz",
+    "octets": 56612,
+    "sha256": "e13e9b81bf0e66afca79ee70fb0ce107287dca11f94b2320e441807ee84bb533",
+    "extrait_le": "2026-12-31T11:10:44+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=N300161010&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/N300161010-1800": {
+    "fichier": "QmM/N300161010-1800.json.gz",
+    "octets": 4484,
+    "sha256": "f5bf6184e758bf10efa3ea0ef22c85a9999e40aedfed0b4a4909f20d168bd511",
+    "extrait_le": "2026-12-31T11:10:46+00:00",
+    "lignes": 707,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=N300161010&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/O200001001-1800": {
+    "fichier": "QmnJ/O200001001-1800.json.gz",
+    "octets": 129241,
+    "sha256": "4b0972bd8a0ad9c28c7fd56bb68cf927cff8c1e2f5106d0c7246103317849c3a",
+    "extrait_le": "2026-12-31T11:10:51+00:00",
+    "lignes": 18261,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=O200001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/O200001001-1960": {
+    "fichier": "QmnJ/O200001001-1960.json.gz",
+    "octets": 104170,
+    "sha256": "7a0e853c23b865b7034642733c1ea38af1954929635e1827bb83625b264e3e22",
+    "extrait_le": "2026-12-31T11:10:54+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=O200001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/O200001001-2000": {
+    "fichier": "QmnJ/O200001001-2000.json.gz",
+    "octets": 70391,
+    "sha256": "96778ba9a2132d396def8e326e3999fc545b7551159680ceaec8179340696054",
+    "extrait_le": "2026-12-31T11:10:58+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=O200001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/O200001001-1800": {
+    "fichier": "QmM/O200001001-1800.json.gz",
+    "octets": 10376,
+    "sha256": "4a70fc6ba698f58ab7b1e8541da536f1c00ec464d022aaa063b015805c489b23",
+    "extrait_le": "2026-12-31T11:10:59+00:00",
+    "lignes": 1402,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=O200001001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/P238001001-1800": {
+    "fichier": "QmnJ/P238001001-1800.json.gz",
+    "octets": 110512,
+    "sha256": "ef74258509fe1513296feb98bfd639411fac35d157b7767030826edc7e028ffb",
+    "extrait_le": "2026-12-31T11:11:05+00:00",
+    "lignes": 21914,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=P238001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/P238001001-1960": {
+    "fichier": "QmnJ/P238001001-1960.json.gz",
+    "octets": 82863,
+    "sha256": "3c61caebc5714122c6da8aff436a2c190d867565b0e3b64137a84a32b3a50d43",
+    "extrait_le": "2026-12-31T11:11:09+00:00",
+    "lignes": 14609,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=P238001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/P238001001-2000": {
+    "fichier": "QmnJ/P238001001-2000.json.gz",
+    "octets": 70184,
+    "sha256": "2dee4ccac882a7be5e83c0db8968858ced28a4874945b1cdeeebb4a555079ea7",
+    "extrait_le": "2026-12-31T11:11:11+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=P238001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/P238001001-1800": {
+    "fichier": "QmM/P238001001-1800.json.gz",
+    "octets": 11009,
+    "sha256": "b05a187d2cdd2b3f37dff3575c66122d06ed40371e5cbada00b4f3f32c479a3f",
+    "extrait_le": "2026-12-31T11:11:12+00:00",
+    "lignes": 1522,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=P238001001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/Q916461001-1800": {
+    "fichier": "QmnJ/Q916461001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:11:13+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Q916461001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/Q916461001-1960": {
+    "fichier": "QmnJ/Q916461001-1960.json.gz",
+    "octets": 73272,
+    "sha256": "b7a6abb7bdec2848d94dc961963a64e3895f60126211c16d06ef93524f6544cd",
+    "extrait_le": "2026-12-31T11:11:16+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Q916461001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/Q916461001-2000": {
+    "fichier": "QmnJ/Q916461001-2000.json.gz",
+    "octets": 61976,
+    "sha256": "0dfa4fbbd2e0aa3d60719b3aba153cf247b6c61b855deee3c2927ce05aae5876",
+    "extrait_le": "2026-12-31T11:11:19+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Q916461001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/Q916461001-1800": {
+    "fichier": "QmM/Q916461001-1800.json.gz",
+    "octets": 5458,
+    "sha256": "9dd4574cebe00fb216c4b25c517505889375d1b5740019a5aff77fe4b1fe12cd",
+    "extrait_le": "2026-12-31T11:11:20+00:00",
+    "lignes": 803,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Q916461001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/U251201001-1800": {
+    "fichier": "QmnJ/U251201001-1800.json.gz",
+    "octets": 93142,
+    "sha256": "fad8c9eec1710af57be06bfef6f9d859923958892843dbdb49744a52e20b85a2",
+    "extrait_le": "2026-12-31T11:11:32+00:00",
+    "lignes": 14244,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U251201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/U251201001-1960": {
+    "fichier": "QmnJ/U251201001-1960.json.gz",
+    "octets": 88815,
+    "sha256": "8da73f47a47f0346e0a633f95d41027f3ca80e09dc3c2214090b71f1e97bc699",
+    "extrait_le": "2026-12-31T11:11:35+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U251201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/U251201001-2000": {
+    "fichier": "QmnJ/U251201001-2000.json.gz",
+    "octets": 68925,
+    "sha256": "69f33baee46f1af92d819d668397b46f71f4bad91fb0ebdc12034f0a853a5db2",
+    "extrait_le": "2026-12-31T11:11:39+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U251201001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/U251201001-1800": {
+    "fichier": "QmM/U251201001-1800.json.gz",
+    "octets": 9399,
+    "sha256": "2a8674d06d433a4642b29348b3d9ba40591ce8769eaf449be0df57e787fcef3c",
+    "extrait_le": "2026-12-31T11:11:39+00:00",
+    "lignes": 1271,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U251201001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/U430001001-1800": {
+    "fichier": "QmnJ/U430001001-1800.json.gz",
+    "octets": 12496,
+    "sha256": "4e614a9d3d216e7e9e74839f79b2d906d35980889d1d15fd6151193221bee9f7",
+    "extrait_le": "2026-12-31T11:11:41+00:00",
+    "lignes": 2319,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U430001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/U430001001-1960": {
+    "fichier": "QmnJ/U430001001-1960.json.gz",
+    "octets": 77839,
+    "sha256": "24460317309568d1b747d5a4f753d856e9c9b2eda1d10eb0c575cb6d493f4076",
+    "extrait_le": "2026-12-31T11:11:44+00:00",
+    "lignes": 13695,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U430001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/U430001001-2000": {
+    "fichier": "QmnJ/U430001001-2000.json.gz",
+    "octets": 73356,
+    "sha256": "1c4522bbbe1389dc0e08037dd4127054b857ea833a2f7599f5347dbc009a4ba0",
+    "extrait_le": "2026-12-31T11:11:46+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U430001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/U430001001-1800": {
+    "fichier": "QmM/U430001001-1800.json.gz",
+    "octets": 6577,
+    "sha256": "c3b27b608c5fc7892bbe28ba743c712bb6c52116377a7f096836b3b4eb6a4a7a",
+    "extrait_le": "2026-12-31T11:11:47+00:00",
+    "lignes": 854,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=U430001001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/V177401001-1800": {
+    "fichier": "QmnJ/V177401001-1800.json.gz",
+    "octets": 3585,
+    "sha256": "908508d8055b0cdd6063da0aad9455277b6a400b2e170328d7acd5f38a365ee6",
+    "extrait_le": "2026-12-31T11:11:48+00:00",
+    "lignes": 730,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V177401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/V177401001-1960": {
+    "fichier": "QmnJ/V177401001-1960.json.gz",
+    "octets": 69961,
+    "sha256": "fb8a12fa05ad03f1bec1021013fd248983759752c09cedc49c55bb5c3d835d2e",
+    "extrait_le": "2026-12-31T11:11:52+00:00",
+    "lignes": 12831,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V177401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/V177401001-2000": {
+    "fichier": "QmnJ/V177401001-2000.json.gz",
+    "octets": 62002,
+    "sha256": "9f7d311a01d470074a26bd7f6d53fbbf19917803210d684fa5ae7b7d980bd007",
+    "extrait_le": "2026-12-31T11:11:54+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V177401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/V177401001-1800": {
+    "fichier": "QmM/V177401001-1800.json.gz",
+    "octets": 5262,
+    "sha256": "c707ba8578cae87b34ff3a2310eeccaa05376576b6885d564093a4dab65201b6",
+    "extrait_le": "2026-12-31T11:11:55+00:00",
+    "lignes": 768,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V177401001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/V720001001-1800": {
+    "fichier": "QmnJ/V720001001-1800.json.gz",
+    "octets": 77840,
+    "sha256": "8cee9372a6073fc5d094c8c25f74b17307b026c40ea545b90d566769e6ac7407",
+    "extrait_le": "2026-12-31T11:11:59+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V720001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/V720001001-1960": {
+    "fichier": "QmnJ/V720001001-1960.json.gz",
+    "octets": 81596,
+    "sha256": "75f5280bb5def5d14b02c7a52bb3b214a2ee698c7ffa7a786c6b4c30c56e9173",
+    "extrait_le": "2026-12-31T11:12:03+00:00",
+    "lignes": 14610,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V720001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/V720001001-2000": {
+    "fichier": "QmnJ/V720001001-2000.json.gz",
+    "octets": 63290,
+    "sha256": "0a8f06c3d558628dd06995bb243777b88e4e236594974e15c0f638bbd57bab60",
+    "extrait_le": "2026-12-31T11:12:06+00:00",
+    "lignes": 9132,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V720001001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/V720001001-1800": {
+    "fichier": "QmM/V720001001-1800.json.gz",
+    "octets": 9323,
+    "sha256": "b2d919f17c1e7653e9ecd2ce0c23bbc480c194e79ee3b337bcffa0b8b7f0069d",
+    "extrait_le": "2026-12-31T11:12:06+00:00",
+    "lignes": 1260,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=V720001001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/W233521001-1800": {
+    "fichier": "QmnJ/W233521001-1800.json.gz",
+    "octets": 41202,
+    "sha256": "c32c2e9b6881cf49243154833414bb44e5acfaf58b8f6115d05dbd0e6f3896af",
+    "extrait_le": "2026-12-31T11:12:09+00:00",
+    "lignes": 11344,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=W233521001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/W233521001-1960": {
+    "fichier": "QmnJ/W233521001-1960.json.gz",
+    "octets": 66341,
+    "sha256": "18ec617d8fc6fde7456832a2963b13124d7df413001d1a4c98eec3f94f349d9f",
+    "extrait_le": "2026-12-31T11:12:16+00:00",
+    "lignes": 13899,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=W233521001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/W233521001-2000": {
+    "fichier": "QmnJ/W233521001-2000.json.gz",
+    "octets": 59011,
+    "sha256": "19d1bca66a2c511cac5a91cad20980b57f0049387f407329b3a3b00c3ee5b320",
+    "extrait_le": "2026-12-31T11:12:19+00:00",
+    "lignes": 9861,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=W233521001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/W233521001-1800": {
+    "fichier": "QmM/W233521001-1800.json.gz",
+    "octets": 7271,
+    "sha256": "54ac09c672edc1550d4f8261b85c3868c14dfcef976cda66765005cf586d5248",
+    "extrait_le": "2026-12-31T11:12:19+00:00",
+    "lignes": 1146,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=W233521001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/X211401001-1800": {
+    "fichier": "QmnJ/X211401001-1800.json.gz",
+    "octets": 1741,
+    "sha256": "c65db839623278bc0cf6388f7dbb848654bc140f1fcacaf14e31a2105239416b",
+    "extrait_le": "2026-12-31T11:12:20+00:00",
+    "lignes": 303,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=X211401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/X211401001-1960": {
+    "fichier": "QmnJ/X211401001-1960.json.gz",
+    "octets": 75867,
+    "sha256": "a9dba1362623ab20cdbd6b11eb10f3897aaab1c443f442a78595ad5657e50efc",
+    "extrait_le": "2026-12-31T11:12:23+00:00",
+    "lignes": 14517,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=X211401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/X211401001-2000": {
+    "fichier": "QmnJ/X211401001-2000.json.gz",
+    "octets": 59156,
+    "sha256": "e60ebd861372732c2f16969db39329e113a8faee2462a500f2769ca99590e36f",
+    "extrait_le": "2026-12-31T11:12:27+00:00",
+    "lignes": 9808,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=X211401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/X211401001-1800": {
+    "fichier": "QmM/X211401001-1800.json.gz",
+    "octets": 5386,
+    "sha256": "eaff02d58feabe371b75e7482ed6176af8e934a49fc38b11992f12f478e8f9af",
+    "extrait_le": "2026-12-31T11:12:27+00:00",
+    "lignes": 810,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=X211401001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "hydroportail": {
+    "fichier": "hydroportail.json.gz",
+    "octets": 92634,
+    "sha256": "2dab01fdc102be252bf8b582c5322156843224cd2d43150111d9bca0ff1ceaaa",
+    "extrait_le": "2026-12-31T11:23:46+00:00",
+    "lignes": 18920,
+    "url": "https://www.hydro.eaufrance.fr/stationhydro/ajax/{}/series",
+    "annees": [
+     1976,
+     2020
+    ]
+   },
+   "site_K4180010": {
+    "fichier": "site_K4180010.json.gz",
+    "octets": 264493,
+    "sha256": "d819aaac664a66f39a9e928a9ec21302515053e734197e45be507301859e471c",
+    "extrait_le": "2026-12-31T11:13:59+00:00",
+    "lignes": 42174,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=K4180010&grandeur_hydro_elab=QmnJ"
+   },
+   "QmnJ/S421401001-1800": {
+    "fichier": "QmnJ/S421401001-1800.json.gz",
+    "octets": 22,
+    "sha256": "d15254cd9d142b950433cb8d1c0efb328352fa04db90c0f4d6eb2a68dead445f",
+    "extrait_le": "2026-12-31T11:20:30+00:00",
+    "lignes": 0,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=S421401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/S421401001-1960": {
+    "fichier": "QmnJ/S421401001-1960.json.gz",
+    "octets": 60456,
+    "sha256": "245f9ef41253a96353bdfecc9ff03a73247445993810d3776f1a36bc589b1d19",
+    "extrait_le": "2026-12-31T11:20:35+00:00",
+    "lignes": 11099,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=S421401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/S421401001-2000": {
+    "fichier": "QmnJ/S421401001-2000.json.gz",
+    "octets": 54350,
+    "sha256": "078239e8b46636dca3c6a1aff589c0d541b9522176f089e01073402f852a4919",
+    "extrait_le": "2026-12-31T11:20:40+00:00",
+    "lignes": 9756,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=S421401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/S421401001-1800": {
+    "fichier": "QmM/S421401001-1800.json.gz",
+    "octets": 4205,
+    "sha256": "54b52361cde1b314bf75526fcef8dfef558880768d48f3e3796ea0404c962c5e",
+    "extrait_le": "2026-12-31T11:20:42+00:00",
+    "lignes": 674,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=S421401001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmnJ/Y643401001-1800": {
+    "fichier": "QmnJ/Y643401001-1800.json.gz",
+    "octets": 29927,
+    "sha256": "08f8e1f5c1864c670407e7c6d1dbfadfc0c1ad6c70bde67fbe223a7929656a6b",
+    "extrait_le": "2026-12-31T11:20:45+00:00",
+    "lignes": 6939,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Y643401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=1959-12-31&size=20000"
+   },
+   "QmnJ/Y643401001-1960": {
+    "fichier": "QmnJ/Y643401001-1960.json.gz",
+    "octets": 68877,
+    "sha256": "bf917a0ded2c7f069e86fc3cd1ca51f081b81fef15fa092ce03a01f31b113753",
+    "extrait_le": "2026-12-31T11:20:48+00:00",
+    "lignes": 13461,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Y643401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=1960-01-01&date_fin_obs_elab=1999-12-31&size=20000"
+   },
+   "QmnJ/Y643401001-2000": {
+    "fichier": "QmnJ/Y643401001-2000.json.gz",
+    "octets": 60489,
+    "sha256": "976774f744a4339ec68dbdb474028549da630f9a682257c507c5dc75a5d46e3b",
+    "extrait_le": "2026-12-31T11:20:51+00:00",
+    "lignes": 9795,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Y643401001&grandeur_hydro_elab=QmnJ&date_debut_obs_elab=2000-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   },
+   "QmM/Y643401001-1800": {
+    "fichier": "QmM/Y643401001-1800.json.gz",
+    "octets": 6522,
+    "sha256": "283da77a7b0be82d4f8adc69735f15a0935d64401df76d97329f10aefca660a0",
+    "extrait_le": "2026-12-31T11:20:51+00:00",
+    "lignes": 988,
+    "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/obs_elab?code_entite=Y643401001&grandeur_hydro_elab=QmM&date_debut_obs_elab=1800-01-01&date_fin_obs_elab=2099-12-31&size=20000"
+   }
+  }
+ },
+ "panel": {
+  "criteres": {
+   "fenetre": [
+    "1970-01-01",
+    "2025-12-31"
+   ],
+   "socle": "station en service, type STD ou DEB, ouverte avant 1970",
+   "jour_renseigne": "ligne QmnJ dont le résultat n'est pas vide ; le nombre de lignes ne suffit pas, l'API sert aussi des lignes sans valeur",
+   "paliers": "au plus 2 % des jours de la fenêtre dans une suite d'au moins 30 jours de débit identique et non nul",
+   "regional": "influence locale et générale nulle ou faible ; 8 plus anciennes par région hydrographique (1er caractère du code) ; au moins 95 % de jours renseignés dans la fenêtre ; candidates essayées par nombre de lignes décroissant, puis par bassin décroissant ; la première conforme est gardée",
+   "grand_cours_eau": "bassin d'au moins 14 000 km², au moins 90 % de jours renseignés, cours d'eau absent du groupe régional ; on garde le plus grand bassin conforme par cours d'eau, influence indiquée"
+  },
+  "candidates_mesurees": 194,
+  "etabli_le": "2026-12-31",
+  "regions_sans_station": [
+   "6",
+   "G",
+   "R"
+  ],
+  "ecartees_apres_lecture": [
+   {
+    "code_station": "Y345401001",
+    "libelle_station": "Le Vidourle à Sommières [Mairie]",
+    "groupe": "regional",
+    "lignes_pct": 100.0,
+    "renseignes_pct": 68.65,
+    "figes_pct": 6.33
+   },
+   {
+    "code_station": "S223561001",
+    "libelle_station": "Le ruisseau de Bouron à Belin-Béliet [Moulin du Moine]",
+    "groupe": "regional",
+    "lignes_pct": 100.0,
+    "renseignes_pct": 100.0,
+    "figes_pct": 3.25
+   },
+   {
+    "code_station": "H300000201",
+    "libelle_station": "La Seine à Poissy",
+    "groupe": "grand_cours_eau",
+    "lignes_pct": 90.63,
+    "renseignes_pct": 38.64,
+    "figes_pct": 0.0
+   }
+  ],
+  "nombre": 26
+ },
+ "schema": [
+  {
+   "colonne": "station",
+   "type": "VARCHAR"
+  },
+  {
+   "colonne": "jour",
+   "type": "DATE"
+  },
+  {
+   "colonne": "m3s",
+   "type": "DOUBLE"
+  },
+  {
+   "colonne": "statut",
+   "type": "INTEGER"
+  },
+  {
+   "colonne": "methode",
+   "type": "INTEGER"
+  },
+  {
+   "colonne": "qualification",
+   "type": "INTEGER"
+  },
+  {
+   "colonne": "date_prod",
+   "type": "VARCHAR"
+  }
+ ],
+ "grain": "débit moyen journalier (QmnJ) : une ligne par station et par jour (fuseau du jour non précisé par la documentation de l'API) ; clé (code_station, date_obs_elab, grandeur)",
+ "referentiel": {
+  "stations": 6578,
+  "sites": 5589,
+  "en_service": 4249,
+  "sites_a_plusieurs_stations": 779
+ },
+ "volumes": {
+  "lignes": 735491,
+  "stations": 26,
+  "cles": 735491,
+  "valeurs_vides": 2618,
+  "negatives": 0,
+  "nulles": 43,
+  "debut": "1900-01-01",
+  "fin": "2026-12-30",
+  "production_min": "2025-02-13T22:45:16Z",
+  "production_max": "2026-12-31T05:45:16Z"
+ },
+ "codes": [
+  {
+   "statut": 16,
+   "methode": 10,
+   "qualification": 20,
+   "jours": 623344,
+   "stations": 26,
+   "dernier": "2026-02-03"
+  },
+  {
+   "statut": 12,
+   "methode": 10,
+   "qualification": 20,
+   "jours": 49707,
+   "stations": 23,
+   "dernier": "2026-12-16"
+  },
+  {
+   "statut": 16,
+   "methode": 10,
+   "qualification": 12,
+   "jours": 20483,
+   "stations": 25,
+   "dernier": "2025-10-23"
+  },
+  {
+   "statut": 16,
+   "methode": 4,
+   "qualification": 20,
+   "jours": 9128,
+   "stations": 18,
+   "dernier": "2019-05-14"
+  },
+  {
+   "statut": 16,
+   "methode": 8,
+   "qualification": 20,
+   "jours": 6472,
+   "stations": 20,
+   "dernier": "2025-12-31"
+  },
+  {
+   "statut": 12,
+   "methode": 10,
+   "qualification": 16,
+   "jours": 5876,
+   "stations": 11,
+   "dernier": "2026-12-08"
+  },
+  {
+   "statut": 12,
+   "methode": 10,
+   "qualification": 12,
+   "jours": 3625,
+   "stations": 18,
+   "dernier": "2026-11-20"
+  },
+  {
+   "statut": 12,
+   "methode": 8,
+   "qualification": 20,
+   "jours": 3588,
+   "stations": 14,
+   "dernier": "2026-12-15"
+  },
+  {
+   "statut": 16,
+   "methode": 10,
+   "qualification": 16,
+   "jours": 3166,
+   "stations": 5,
+   "dernier": "2025-12-31"
+  },
+  {
+   "statut": null,
+   "methode": null,
+   "qualification": null,
+   "jours": 2618,
+   "stations": 10,
+   "dernier": "2026-12-30"
+  },
+  {
+   "statut": 12,
+   "methode": 8,
+   "qualification": 16,
+   "jours": 2003,
+   "stations": 10,
+   "dernier": "2026-12-02"
+  },
+  {
+   "statut": 16,
+   "methode": 8,
+   "qualification": 12,
+   "jours": 1634,
+   "stations": 14,
+   "dernier": "2024-04-06"
+  },
+  {
+   "statut": 8,
+   "methode": 8,
+   "qualification": 16,
+   "jours": 1156,
+   "stations": 14,
+   "dernier": "2026-12-29"
+  },
+  {
+   "statut": 12,
+   "methode": 4,
+   "qualification": 20,
+   "jours": 711,
+   "stations": 3,
+   "dernier": "2024-05-22"
+  },
+  {
+   "statut": 12,
+   "methode": 8,
+   "qualification": 12,
+   "jours": 555,
+   "stations": 8,
+   "dernier": "2026-12-01"
+  },
+  {
+   "statut": 4,
+   "methode": 8,
+   "qualification": 16,
+   "jours": 536,
+   "stations": 25,
+   "dernier": "2026-12-30"
+  },
+  {
+   "statut": 16,
+   "methode": 4,
+   "qualification": 12,
+   "jours": 423,
+   "stations": 3,
+   "dernier": "2006-07-22"
+  },
+  {
+   "statut": 16,
+   "methode": 8,
+   "qualification": 16,
+   "jours": 177,
+   "stations": 7,
+   "dernier": "2025-12-01"
+  },
+  {
+   "statut": 8,
+   "methode": 8,
+   "qualification": 12,
+   "jours": 136,
+   "stations": 3,
+   "dernier": "2026-12-27"
+  },
+  {
+   "statut": 8,
+   "methode": 8,
+   "qualification": 20,
+   "jours": 115,
+   "stations": 3,
+   "dernier": "2026-12-17"
+  },
+  {
+   "statut": 8,
+   "methode": 10,
+   "qualification": 16,
+   "jours": 22,
+   "stations": 1,
+   "dernier": "2026-12-15"
+  },
+  {
+   "statut": 4,
+   "methode": 8,
+   "qualification": 12,
+   "jours": 14,
+   "stations": 6,
+   "dernier": "2026-12-29"
+  },
+  {
+   "statut": 8,
+   "methode": 10,
+   "qualification": 12,
+   "jours": 2,
+   "stations": 1,
+   "dernier": "2026-11-23"
+  }
+ ],
+ "statut_par_periode": [
+  {
+   "periode": "2020",
+   "jours": 9514,
+   "validees": 7557,
+   "pre_validees": 1957,
+   "vides": 0,
+   "brutes_ou_corrigees": 0,
+   "qualification_autre_que_bonne": 153
+  },
+  {
+   "periode": "2021",
+   "jours": 9475,
+   "validees": 6554,
+   "pre_validees": 2920,
+   "vides": 0,
+   "brutes_ou_corrigees": 1,
+   "qualification_autre_que_bonne": 1168
+  },
+  {
+   "periode": "2022",
+   "jours": 9482,
+   "validees": 6203,
+   "pre_validees": 3279,
+   "vides": 0,
+   "brutes_ou_corrigees": 0,
+   "qualification_autre_que_bonne": 2506
+  },
+  {
+   "periode": "2023",
+   "jours": 9421,
+   "validees": 6551,
+   "pre_validees": 2869,
+   "vides": 0,
+   "brutes_ou_corrigees": 1,
+   "qualification_autre_que_bonne": 2285
+  },
+  {
+   "periode": "2024",
+   "jours": 9516,
+   "validees": 6234,
+   "pre_validees": 3265,
+   "vides": 16,
+   "brutes_ou_corrigees": 1,
+   "qualification_autre_que_bonne": 2602
+  },
+  {
+   "periode": "2025",
+   "jours": 9125,
+   "validees": 4672,
+   "pre_validees": 4223,
+   "vides": 13,
+   "brutes_ou_corrigees": 217,
+   "qualification_autre_que_bonne": 3026
+  },
+  {
+   "periode": "2026",
+   "jours": 9098,
+   "validees": 49,
+   "pre_validees": 7283,
+   "vides": 5,
+   "brutes_ou_corrigees": 1761,
+   "qualification_autre_que_bonne": 4169
+  },
+  {
+   "periode": "avant 2020",
+   "jours": 669860,
+   "validees": 627007,
+   "pre_validees": 40269,
+   "vides": 2584,
+   "brutes_ou_corrigees": 0,
+   "qualification_autre_que_bonne": 23899
+  }
+ ],
+ "stations": [
+  {
+   "station": "5041000101",
+   "libelle": "Le Maroni à Apatou [Langa Tabiki]",
+   "groupe": "regional",
+   "bassin_km2": 60930.0,
+   "debut": "1951-11-28",
+   "fin": "2026-12-30",
+   "jours": 26455,
+   "plus_long_trou_jours": 245,
+   "trous": 12,
+   "annees_completes": 67,
+   "annees_incompletes": 8,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 1680.82,
+   "litres_par_s_par_km2": 27.59,
+   "max_sur_mediane": 6.7
+  },
+  {
+   "station": "6020000101",
+   "libelle": "L'Oyapock à Saint-Georges [Saut Maripa]",
+   "groupe": "grand_cours_eau",
+   "bassin_km2": 25120.0,
+   "debut": "1953-12-30",
+   "fin": "2026-12-30",
+   "jours": 21574,
+   "plus_long_trou_jours": 1824,
+   "trous": 24,
+   "annees_completes": 51,
+   "annees_incompletes": 14,
+   "fevrier_29": 15,
+   "module_1991_2020_m3s": 852.82,
+   "litres_par_s_par_km2": 33.95,
+   "max_sur_mediane": 8.0
+  },
+  {
+   "station": "A443064001",
+   "libelle": "La Moselle à Épinal",
+   "groupe": "regional",
+   "bassin_km2": 1217.0,
+   "debut": "1960-01-01",
+   "fin": "2026-12-30",
+   "jours": 24471,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 66,
+   "annees_incompletes": 0,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 35.97,
+   "litres_par_s_par_km2": 29.55,
+   "max_sur_mediane": 24.2
+  },
+  {
+   "station": "B315002001",
+   "libelle": "La Meuse à Stenay",
+   "groupe": "regional",
+   "bassin_km2": 3919.0,
+   "debut": "1963-08-27",
+   "fin": "2026-12-30",
+   "jours": 23137,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 62,
+   "annees_incompletes": 1,
+   "fevrier_29": 16,
+   "module_1991_2020_m3s": 47.06,
+   "litres_par_s_par_km2": 12.01,
+   "max_sur_mediane": 20.0
+  },
+  {
+   "station": "D015652001",
+   "libelle": "L'Helpe Majeure à Taisnières-en-Thiérache",
+   "groupe": "regional",
+   "bassin_km2": 320.0,
+   "debut": "1962-01-01",
+   "fin": "2026-12-30",
+   "jours": 23210,
+   "plus_long_trou_jours": 183,
+   "trous": 8,
+   "annees_completes": 60,
+   "annees_incompletes": 4,
+   "fevrier_29": 16,
+   "module_1991_2020_m3s": 3.5,
+   "litres_par_s_par_km2": 10.94,
+   "max_sur_mediane": 40.2
+  },
+  {
+   "station": "E540031001",
+   "libelle": "La Canche à Brimeux",
+   "groupe": "regional",
+   "bassin_km2": 918.0,
+   "debut": "1962-01-01",
+   "fin": "2026-12-30",
+   "jours": 23740,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 64,
+   "annees_incompletes": 0,
+   "fevrier_29": 16,
+   "module_1991_2020_m3s": 12.53,
+   "litres_par_s_par_km2": 13.65,
+   "max_sur_mediane": 4.1
+  },
+  {
+   "station": "F439000101",
+   "libelle": "Le Loing à Épisy",
+   "groupe": "regional",
+   "bassin_km2": 3900.0,
+   "debut": "1949-01-01",
+   "fin": "2026-12-30",
+   "jours": 28488,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 77,
+   "annees_incompletes": 0,
+   "fevrier_29": 19,
+   "module_1991_2020_m3s": 19.09,
+   "litres_par_s_par_km2": 4.9,
+   "max_sur_mediane": 36.8
+  },
+  {
+   "station": "H774202001",
+   "libelle": "Le Therain à Maysel",
+   "groupe": "regional",
+   "bassin_km2": 1218.0,
+   "debut": "1948-02-01",
+   "fin": "2026-12-30",
+   "jours": 28822,
+   "plus_long_trou_jours": 1,
+   "trous": 1,
+   "annees_completes": 77,
+   "annees_incompletes": 1,
+   "fevrier_29": 20,
+   "module_1991_2020_m3s": 7.98,
+   "litres_par_s_par_km2": 6.55,
+   "max_sur_mediane": 4.8
+  },
+  {
+   "station": "I202101001",
+   "libelle": "La Dives à Beaumais",
+   "groupe": "regional",
+   "bassin_km2": 281.0,
+   "debut": "1969-09-18",
+   "fin": "2026-12-30",
+   "jours": 20908,
+   "plus_long_trou_jours": 15,
+   "trous": 1,
+   "annees_completes": 56,
+   "annees_incompletes": 1,
+   "fevrier_29": 14,
+   "module_1991_2020_m3s": 1.51,
+   "litres_par_s_par_km2": 5.37,
+   "max_sur_mediane": 22.7
+  },
+  {
+   "station": "J421191001",
+   "libelle": "L'Odet à Ergué-Gabéric - Treodet",
+   "groupe": "regional",
+   "bassin_km2": 203.2,
+   "debut": "1969-01-01",
+   "fin": "2026-12-30",
+   "jours": 21182,
+   "plus_long_trou_jours": 1,
+   "trous": 1,
+   "annees_completes": 57,
+   "annees_incompletes": 0,
+   "fevrier_29": 14,
+   "module_1991_2020_m3s": 4.66,
+   "litres_par_s_par_km2": 22.92,
+   "max_sur_mediane": 21.7
+  },
+  {
+   "station": "K322201001",
+   "libelle": "La Sioule à Pontgibaud",
+   "groupe": "regional",
+   "bassin_km2": 353.0,
+   "debut": "1965-01-01",
+   "fin": "2026-12-30",
+   "jours": 22611,
+   "plus_long_trou_jours": 29,
+   "trous": 2,
+   "annees_completes": 60,
+   "annees_incompletes": 1,
+   "fevrier_29": 15,
+   "module_1991_2020_m3s": 5.6,
+   "litres_par_s_par_km2": 15.87,
+   "max_sur_mediane": 25.9
+  },
+  {
+   "station": "L441171001",
+   "libelle": "La Petite Creuse à Fresselines [Puy Rageaud]",
+   "groupe": "regional",
+   "bassin_km2": 852.86,
+   "debut": "1958-01-01",
+   "fin": "2026-12-30",
+   "jours": 25201,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 68,
+   "annees_incompletes": 0,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 7.57,
+   "litres_par_s_par_km2": 8.88,
+   "max_sur_mediane": 47.0
+  },
+  {
+   "station": "L700061001",
+   "libelle": "La Vienne à Nouâtre",
+   "groupe": "grand_cours_eau",
+   "bassin_km2": 19851.96,
+   "debut": "1954-01-01",
+   "fin": "2026-12-30",
+   "jours": 25151,
+   "plus_long_trou_jours": 50,
+   "trous": 1,
+   "annees_completes": 67,
+   "annees_incompletes": 5,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 183.15,
+   "litres_par_s_par_km2": 9.23,
+   "max_sur_mediane": 19.1
+  },
+  {
+   "station": "M530001010",
+   "libelle": "La Loire à Montjean-sur-Loire",
+   "groupe": "regional",
+   "bassin_km2": 109930.0,
+   "debut": "1900-01-01",
+   "fin": "2026-12-30",
+   "jours": 46385,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 126,
+   "annees_incompletes": 0,
+   "fevrier_29": 31,
+   "module_1991_2020_m3s": 789.13,
+   "litres_par_s_par_km2": 7.18,
+   "max_sur_mediane": 11.1
+  },
+  {
+   "station": "N300161010",
+   "libelle": "Le Lay [Grand] à Saint-Prouant [Monsireigne]",
+   "groupe": "regional",
+   "bassin_km2": 131.0,
+   "debut": "1968-01-01",
+   "fin": "2026-12-30",
+   "jours": 20916,
+   "plus_long_trou_jours": 62,
+   "trous": 25,
+   "annees_completes": 52,
+   "annees_incompletes": 6,
+   "fevrier_29": 14,
+   "module_1991_2020_m3s": 1.52,
+   "litres_par_s_par_km2": 11.6,
+   "max_sur_mediane": 56.7
+  },
+  {
+   "station": "O200001001",
+   "libelle": "La Garonne à Portet-sur-Garonne",
+   "groupe": "regional",
+   "bassin_km2": 9980.0,
+   "debut": "1910-01-02",
+   "fin": "2026-12-30",
+   "jours": 42732,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 116,
+   "annees_incompletes": 0,
+   "fevrier_29": 29,
+   "module_1991_2020_m3s": 166.9,
+   "litres_par_s_par_km2": 16.72,
+   "max_sur_mediane": 27.4
+  },
+  {
+   "station": "P238001001",
+   "libelle": "La Dordogne à Cénac-et-Saint-Julien",
+   "groupe": "regional",
+   "bassin_km2": 8705.0,
+   "debut": "1900-01-01",
+   "fin": "2026-12-30",
+   "jours": 46384,
+   "plus_long_trou_jours": 1,
+   "trous": 1,
+   "annees_completes": 126,
+   "annees_incompletes": 0,
+   "fevrier_29": 31,
+   "module_1991_2020_m3s": 171.92,
+   "litres_par_s_par_km2": 19.75,
+   "max_sur_mediane": 14.4
+  },
+  {
+   "station": "Q916461001",
+   "libelle": "La Nive des Aldudes à Saint-Étienne-de-Baïgorry",
+   "groupe": "regional",
+   "bassin_km2": 160.0,
+   "debut": "1960-01-01",
+   "fin": "2026-12-30",
+   "jours": 24471,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 66,
+   "annees_incompletes": 0,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 6.41,
+   "litres_par_s_par_km2": 40.04,
+   "max_sur_mediane": 30.2
+  },
+  {
+   "station": "S421401001",
+   "libelle": "Le courant de Soustons à Magescq",
+   "groupe": "regional",
+   "bassin_km2": 60.0,
+   "debut": "1969-08-12",
+   "fin": "2026-12-30",
+   "jours": 20855,
+   "plus_long_trou_jours": 41,
+   "trous": 19,
+   "annees_completes": 54,
+   "annees_incompletes": 3,
+   "fevrier_29": 14,
+   "module_1991_2020_m3s": 1.03,
+   "litres_par_s_par_km2": 17.18,
+   "max_sur_mediane": 12.7
+  },
+  {
+   "station": "U251201001",
+   "libelle": "Le Doubs à Besançon - Moulin Saint-Paul",
+   "groupe": "regional",
+   "bassin_km2": 4690.0,
+   "debut": "1921-01-01",
+   "fin": "2026-12-30",
+   "jours": 38682,
+   "plus_long_trou_jours": 31,
+   "trous": 3,
+   "annees_completes": 104,
+   "annees_incompletes": 1,
+   "fevrier_29": 26,
+   "module_1991_2020_m3s": 100.4,
+   "litres_par_s_par_km2": 21.41,
+   "max_sur_mediane": 22.2
+  },
+  {
+   "station": "U430001001",
+   "libelle": "La Saône à Mâcon [amont]",
+   "groupe": "grand_cours_eau",
+   "bassin_km2": 26058.0,
+   "debut": "1952-01-01",
+   "fin": "2026-12-30",
+   "jours": 25875,
+   "plus_long_trou_jours": 730,
+   "trous": 15,
+   "annees_completes": 65,
+   "annees_incompletes": 6,
+   "fevrier_29": 18,
+   "module_1991_2020_m3s": 394.61,
+   "litres_par_s_par_km2": 15.14,
+   "max_sur_mediane": 10.6
+  },
+  {
+   "station": "V177401001",
+   "libelle": "La Bourbre à Tignieu-Jameyzieu",
+   "groupe": "regional",
+   "bassin_km2": 703.0,
+   "debut": "1909-01-01",
+   "fin": "2026-12-30",
+   "jours": 23422,
+   "plus_long_trou_jours": 19310,
+   "trous": 2,
+   "annees_completes": 63,
+   "annees_incompletes": 1,
+   "fevrier_29": 15,
+   "module_1991_2020_m3s": 7.48,
+   "litres_par_s_par_km2": 10.64,
+   "max_sur_mediane": 13.6
+  },
+  {
+   "station": "V720001001",
+   "libelle": "Le Rhône à Tarascon - CNR",
+   "groupe": "grand_cours_eau",
+   "bassin_km2": 95590.0,
+   "debut": "1920-01-01",
+   "fin": "2024-12-31",
+   "jours": 38352,
+   "plus_long_trou_jours": 0,
+   "trous": 0,
+   "annees_completes": 105,
+   "annees_incompletes": 0,
+   "fevrier_29": 27,
+   "module_1991_2020_m3s": 1645.1,
+   "litres_par_s_par_km2": 17.21,
+   "max_sur_mediane": 7.6
+  },
+  {
+   "station": "W233521001",
+   "libelle": "La Roizonne à la Valette [La Rochette]",
+   "groupe": "regional",
+   "bassin_km2": 71.0,
+   "debut": "1919-06-29",
+   "fin": "2026-12-30",
+   "jours": 35096,
+   "plus_long_trou_jours": 3289,
+   "trous": 191,
+   "annees_completes": 90,
+   "annees_incompletes": 7,
+   "fevrier_29": 23,
+   "module_1991_2020_m3s": 2.31,
+   "litres_par_s_par_km2": 32.6,
+   "max_sur_mediane": 32.1
+  },
+  {
+   "station": "X211401001",
+   "libelle": "L'Issole à Saint-André-les-Alpes [Mourefrey] - DREAL",
+   "groupe": "regional",
+   "bassin_km2": 137.85,
+   "debut": "1959-02-01",
+   "fin": "2026-12-30",
+   "jours": 24628,
+   "plus_long_trou_jours": 62,
+   "trous": 10,
+   "annees_completes": 63,
+   "annees_incompletes": 4,
+   "fevrier_29": 17,
+   "module_1991_2020_m3s": 2.34,
+   "litres_par_s_par_km2": 16.99,
+   "max_sur_mediane": 56.4
+  },
+  {
+   "station": "Y643401001",
+   "libelle": "L'Esteron au Broc [La Clave]",
+   "groupe": "regional",
+   "bassin_km2": 441.0,
+   "debut": "1911-01-01",
+   "fin": "2026-12-30",
+   "jours": 30125,
+   "plus_long_trou_jours": 5844,
+   "trous": 14,
+   "annees_completes": 78,
+   "annees_incompletes": 4,
+   "fevrier_29": 21,
+   "module_1991_2020_m3s": 6.54,
+   "litres_par_s_par_km2": 14.83,
+   "max_sur_mediane": 90.5
+  }
+ ],
+ "fevrier_29": {
+  "attendus": 497,
+  "presents": 496,
+  "dates_impossibles": 0
+ },
+ "valeurs_figees": [
+  {
+   "station": "W233521001",
+   "m3s": 0.45,
+   "debut": "1976-01-22",
+   "fin": "1976-03-21",
+   "jours": 60
+  },
+  {
+   "station": "W233521001",
+   "m3s": 1.0,
+   "debut": "1921-10-09",
+   "fin": "1921-11-30",
+   "jours": 53
+  },
+  {
+   "station": "Y643401001",
+   "m3s": 8.35,
+   "debut": "1968-03-03",
+   "fin": "1968-04-11",
+   "jours": 40
+  },
+  {
+   "station": "Y643401001",
+   "m3s": 2.79,
+   "debut": "1969-10-02",
+   "fin": "1969-11-06",
+   "jours": 36
+  },
+  {
+   "station": "Y643401001",
+   "m3s": 1.6,
+   "debut": "1968-01-05",
+   "fin": "1968-02-08",
+   "jours": 35
+  },
+  {
+   "station": "Q916461001",
+   "m3s": 4.5,
+   "debut": "1983-10-25",
+   "fin": "1983-11-26",
+   "jours": 33
+  },
+  {
+   "station": "W233521001",
+   "m3s": 0.87,
+   "debut": "1962-11-11",
+   "fin": "1962-12-12",
+   "jours": 32
+  },
+  {
+   "station": "Y643401001",
+   "m3s": 8.35,
+   "debut": "1968-05-10",
+   "fin": "1968-06-10",
+   "jours": 32
+  },
+  {
+   "station": "D015652001",
+   "m3s": 0.45,
+   "debut": "1964-07-01",
+   "fin": "1964-07-31",
+   "jours": 31
+  },
+  {
+   "station": "X211401001",
+   "m3s": 0.292,
+   "debut": "1978-10-13",
+   "fin": "1978-11-12",
+   "jours": 31
+  },
+  {
+   "station": "H774202001",
+   "m3s": 5.8,
+   "debut": "1965-07-03",
+   "fin": "1965-08-01",
+   "jours": 30
+  },
+  {
+   "station": "W233521001",
+   "m3s": 1.16,
+   "debut": "1921-02-06",
+   "fin": "1921-03-07",
+   "jours": 30
+  }
+ ],
+ "mensuel_contre_journalier": {
+  "mois_complets": 23887,
+  "ecart_max_demi_pct_ou_1_l_s": 23874,
+  "ecart_max_demi_pct_strict": 23852,
+  "ecart_max_pct": 11.3,
+  "p99_ecart_pct": 0.096,
+  "rapport_median": 1.0
+ },
+ "accord_hydroportail": [
+  {
+   "annee": 1976,
+   "unite_annoncee_portail": "l",
+   "jours_communs": 9413,
+   "portail_seul": 0,
+   "hubeau_seul": 0,
+   "identiques": 6450,
+   "identiques_a_3_chiffres": 9413,
+   "ecart_max_pct": 0.498,
+   "memes_codes": 9413
+  },
+  {
+   "annee": 2020,
+   "unite_annoncee_portail": "l",
+   "jours_communs": 9507,
+   "portail_seul": 0,
+   "hubeau_seul": 7,
+   "identiques": 1704,
+   "identiques_a_3_chiffres": 9507,
+   "ecart_max_pct": 0.498,
+   "memes_codes": 9507
+  }
+ ],
+ "piege_site": {
+  "code_site": "K4180010",
+  "series": [
+   {
+    "code_station": "(série du site, sans station)",
+    "jours": 13261,
+    "debut": "1981-01-01",
+    "fin": "2019-06-17"
+   },
+   {
+    "code_station": "K418001021",
+    "jours": 1095,
+    "debut": "1981-01-01",
+    "fin": "1983-12-31"
+   },
+   {
+    "code_station": "K418001010",
+    "jours": 14555,
+    "debut": "1984-01-01",
+    "fin": "2025-12-31"
+   },
+   {
+    "code_station": "K418001020",
+    "jours": 9056,
+    "debut": "1993-12-27",
+    "fin": "2022-05-12"
+   },
+   {
+    "code_station": "K418001022",
+    "jours": 1818,
+    "debut": "2021-01-09",
+    "fin": "2025-12-31"
+   }
+  ],
+  "lignes": 39785,
+  "jours_distincts": 16388,
+  "ecart_entre_stations": {
+   "jours_communs": 8318,
+   "identiques": 9,
+   "ecart_max_m3s": 77.7
+  }
+ },
+ "mensuel_plus_grands_ecarts": [
+  {
+   "station": "L441171001",
+   "mois": "2026-11",
+   "moyenne_des_jours_m3s": 1.548,
+   "mensuel_publie_m3s": 1.745,
+   "ecart_pct": -11.3
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-07",
+   "moyenne_des_jours_m3s": 0.171,
+   "mensuel_publie_m3s": 0.155,
+   "ecart_pct": 10.6
+  },
+  {
+   "station": "B315002001",
+   "mois": "2026-07",
+   "moyenne_des_jours_m3s": 5.495,
+   "mensuel_publie_m3s": 5.085,
+   "ecart_pct": 8.1
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-04",
+   "moyenne_des_jours_m3s": 3.196,
+   "mensuel_publie_m3s": 2.967,
+   "ecart_pct": 7.7
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-03",
+   "moyenne_des_jours_m3s": 7.595,
+   "mensuel_publie_m3s": 7.057,
+   "ecart_pct": 7.6
+  },
+  {
+   "station": "D015652001",
+   "mois": "1986-12",
+   "moyenne_des_jours_m3s": 6.11,
+   "mensuel_publie_m3s": 6.6,
+   "ecart_pct": -7.4
+  },
+  {
+   "station": "L441171001",
+   "mois": "2025-12",
+   "moyenne_des_jours_m3s": 9.26,
+   "mensuel_publie_m3s": 8.686,
+   "ecart_pct": 6.6
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-01",
+   "moyenne_des_jours_m3s": 9.836,
+   "mensuel_publie_m3s": 9.278,
+   "ecart_pct": 6.0
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-05",
+   "moyenne_des_jours_m3s": 1.811,
+   "mensuel_publie_m3s": 1.717,
+   "ecart_pct": 5.5
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-02",
+   "moyenne_des_jours_m3s": 43.498,
+   "mensuel_publie_m3s": 42.338,
+   "ecart_pct": 2.7
+  },
+  {
+   "station": "L441171001",
+   "mois": "2026-06",
+   "moyenne_des_jours_m3s": 0.467,
+   "mensuel_publie_m3s": 0.48,
+   "ecart_pct": -2.7
+  },
+  {
+   "station": "L441171001",
+   "mois": "2025-11",
+   "moyenne_des_jours_m3s": 6.466,
+   "mensuel_publie_m3s": 6.344,
+   "ecart_pct": 1.9
+  },
+  {
+   "station": "V177401001",
+   "mois": "2026-06",
+   "moyenne_des_jours_m3s": 3.937,
+   "mensuel_publie_m3s": 3.971,
+   "ecart_pct": -0.9
+  }
+ ],
+ "disponibilite_seuils": {
+  "regle": "pour chacune des 366 dates de l'année, la fenêtre de 15 jours doit contenir au moins X % des valeurs possibles (450, ou 428 si elle contient le 29 février)",
+  "etats": [
+   {
+    "station": "5041000101",
+    "periode": "1971-2000",
+    "pct": 96.5,
+    "date_la_moins_fournie": "02-22",
+    "etat": "normale"
+   },
+   {
+    "station": "5041000101",
+    "periode": "1991-2020",
+    "pct": 86.67,
+    "date_la_moins_fournie": "05-09",
+    "etat": "partielle"
+   },
+   {
+    "station": "6020000101",
+    "periode": "1971-2000",
+    "pct": 89.95,
+    "date_la_moins_fournie": "02-22",
+    "etat": "partielle"
+   },
+   {
+    "station": "6020000101",
+    "periode": "1991-2020",
+    "pct": 74.67,
+    "date_la_moins_fournie": "10-13",
+    "etat": "désactivée"
+   },
+   {
+    "station": "A443064001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "A443064001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "B315002001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "B315002001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "D015652001",
+    "periode": "1971-2000",
+    "pct": 96.67,
+    "date_la_moins_fournie": "02-03",
+    "etat": "normale"
+   },
+   {
+    "station": "D015652001",
+    "periode": "1991-2020",
+    "pct": 96.67,
+    "date_la_moins_fournie": "09-04",
+    "etat": "normale"
+   },
+   {
+    "station": "E540031001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "E540031001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "F439000101",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "F439000101",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "H774202001",
+    "periode": "1971-2000",
+    "pct": 99.78,
+    "date_la_moins_fournie": "05-03",
+    "etat": "normale"
+   },
+   {
+    "station": "H774202001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "I202101001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "I202101001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "J421191001",
+    "periode": "1971-2000",
+    "pct": 99.77,
+    "date_la_moins_fournie": "02-22",
+    "etat": "normale"
+   },
+   {
+    "station": "J421191001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "K322201001",
+    "periode": "1971-2000",
+    "pct": 96.67,
+    "date_la_moins_fournie": "10-28",
+    "etat": "normale"
+   },
+   {
+    "station": "K322201001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "L441171001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "L441171001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "L700061001",
+    "periode": "1971-2000",
+    "pct": 96.67,
+    "date_la_moins_fournie": "05-01",
+    "etat": "normale"
+   },
+   {
+    "station": "L700061001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "M530001010",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "M530001010",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "N300161010",
+    "periode": "1971-2000",
+    "pct": 82.22,
+    "date_la_moins_fournie": "08-07",
+    "etat": "partielle"
+   },
+   {
+    "station": "N300161010",
+    "periode": "1991-2020",
+    "pct": 96.67,
+    "date_la_moins_fournie": "07-18",
+    "etat": "normale"
+   },
+   {
+    "station": "O200001001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "O200001001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "P238001001",
+    "periode": "1971-2000",
+    "pct": 99.78,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "P238001001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "Q916461001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "Q916461001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "S421401001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "S421401001",
+    "periode": "1991-2020",
+    "pct": 96.67,
+    "date_la_moins_fournie": "02-13",
+    "etat": "normale"
+   },
+   {
+    "station": "U251201001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "U251201001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "U430001001",
+    "periode": "1971-2000",
+    "pct": 89.56,
+    "date_la_moins_fournie": "07-15",
+    "etat": "partielle"
+   },
+   {
+    "station": "U430001001",
+    "periode": "1991-2020",
+    "pct": 99.56,
+    "date_la_moins_fournie": "07-15",
+    "etat": "normale"
+   },
+   {
+    "station": "V177401001",
+    "periode": "1971-2000",
+    "pct": 96.5,
+    "date_la_moins_fournie": "02-22",
+    "etat": "normale"
+   },
+   {
+    "station": "V177401001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "V720001001",
+    "periode": "1971-2000",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "V720001001",
+    "periode": "1991-2020",
+    "pct": 100.0,
+    "date_la_moins_fournie": "01-01",
+    "etat": "normale"
+   },
+   {
+    "station": "W233521001",
+    "periode": "1971-2000",
+    "pct": 96.67,
+    "date_la_moins_fournie": "01-08",
+    "etat": "normale"
+   },
+   {
+    "station": "W233521001",
+    "periode": "1991-2020",
+    "pct": 96.67,
+    "date_la_moins_fournie": "01-08",
+    "etat": "normale"
+   },
+   {
+    "station": "X211401001",
+    "periode": "1971-2000",
+    "pct": 99.78,
+    "date_la_moins_fournie": "10-29",
+    "etat": "normale"
+   },
+   {
+    "station": "X211401001",
+    "periode": "1991-2020",
+    "pct": 96.22,
+    "date_la_moins_fournie": "05-15",
+    "etat": "normale"
+   },
+   {
+    "station": "Y643401001",
+    "periode": "1971-2000",
+    "pct": 89.78,
+    "date_la_moins_fournie": "01-01",
+    "etat": "partielle"
+   },
+   {
+    "station": "Y643401001",
+    "periode": "1991-2020",
+    "pct": 92.89,
+    "date_la_moins_fournie": "10-05",
+    "etat": "normale"
+   }
+  ],
+  "stations_gardees": [
+   {
+    "exigence_pct": 80,
+    "reference_1971_2000": 26,
+    "reference_1991_2020": 25,
+    "les_deux": 25,
+    "ecartees_pour_les_deux": "6020000101"
+   },
+   {
+    "exigence_pct": 85,
+    "reference_1971_2000": 25,
+    "reference_1991_2020": 25,
+    "les_deux": 24,
+    "ecartees_pour_les_deux": "6020000101,N300161010"
+   },
+   {
+    "exigence_pct": 90,
+    "reference_1971_2000": 22,
+    "reference_1991_2020": 24,
+    "les_deux": 21,
+    "ecartees_pour_les_deux": "5041000101,6020000101,N300161010,U430001001,Y643401001"
+   },
+   {
+    "exigence_pct": 95,
+    "reference_1971_2000": 22,
+    "reference_1991_2020": 23,
+    "les_deux": 21,
+    "ecartees_pour_les_deux": "5041000101,6020000101,N300161010,U430001001,Y643401001"
+   }
+  ],
+  "stations_a_trous": [
+   {
+    "station": "5041000101",
+    "libelle": "Le Maroni à Apatou [Langa Tabiki]",
+    "periode": "1991-2020",
+    "jours_renseignes_pct": 91.28,
+    "date_la_moins_fournie_pct": 86.67,
+    "date_la_moins_fournie": "05-09",
+    "dates_sous_90_pct": 79
+   },
+   {
+    "station": "6020000101",
+    "libelle": "L'Oyapock à Saint-Georges [Saut Maripa]",
+    "periode": "1971-2000",
+    "jours_renseignes_pct": 90.15,
+    "date_la_moins_fournie_pct": 89.95,
+    "date_la_moins_fournie": "02-22",
+    "dates_sous_90_pct": 15
+   },
+   {
+    "station": "6020000101",
+    "libelle": "L'Oyapock à Saint-Georges [Saut Maripa]",
+    "periode": "1991-2020",
+    "jours_renseignes_pct": 83.76,
+    "date_la_moins_fournie_pct": 74.67,
+    "date_la_moins_fournie": "10-13",
+    "dates_sous_90_pct": 344
+   },
+   {
+    "station": "N300161010",
+    "libelle": "Le Lay [Grand] à Saint-Prouant [Monsireigne]",
+    "periode": "1971-2000",
+    "jours_renseignes_pct": 94.23,
+    "date_la_moins_fournie_pct": 82.22,
+    "date_la_moins_fournie": "08-07",
+    "dates_sous_90_pct": 76
+   },
+   {
+    "station": "U430001001",
+    "libelle": "La Saône à Mâcon [amont]",
+    "periode": "1971-2000",
+    "jours_renseignes_pct": 92.22,
+    "date_la_moins_fournie_pct": 89.56,
+    "date_la_moins_fournie": "07-15",
+    "dates_sous_90_pct": 16
+   },
+   {
+    "station": "Y643401001",
+    "libelle": "L'Esteron au Broc [La Clave]",
+    "periode": "1971-2000",
+    "jours_renseignes_pct": 92.85,
+    "date_la_moins_fournie_pct": 89.78,
+    "date_la_moins_fournie": "01-01",
+    "dates_sous_90_pct": 15
+   }
+  ]
+ },
+ "constats": [
+  {
+   "titre": "Les étés où le débit est tombé le plus souvent sous son 10e centile",
+   "denominateur": "jours x stations renseignés, de juin à septembre ; seuil 1991-2020 par station et par date (15 jours glissants)",
+   "requete": "create table seuils as  -- médiane et 10e centile des 15 jours autour de chaque date, sur 1991-2020\nwith cible as (select strftime(d, '%m-%d') as mmjj, row_number() over (order by d) as rang from (select unnest(generate_series(date '2000-01-01', date '2000-12-31', interval 1 day)) as d)),\n     hist as (select station, m3s, rang from debits join cible on mmjj = strftime(jour, '%m-%d') where m3s is not null and year(jour) between 1991 and 2020)\nselect h.station, c.mmjj, count(*) as valeurs, quantile_cont(h.m3s, 0.1) as p10, median(h.m3s) as mediane, quantile_cont(h.m3s, 0.9) as p90\nfrom cible c join hist h on least(abs(h.rang - c.rang), 366 - abs(h.rang - c.rang)) <= 7 group by all;\nselect year(d.jour) as annee, count(*) as jours_station, count(distinct d.station) as stations,\n       count(*) filter (where d.m3s < s.p10) as sous_p10, round(100.0 * sous_p10 / jours_station, 1) as pct_sous_p10\nfrom debits d join seuils s on s.station = d.station and s.mmjj = strftime(d.jour, '%m-%d')\nwhere d.m3s is not null and month(d.jour) between 6 and 9 and year(d.jour) between 1970 and 2025\ngroup by annee order by annee",
+   "resultat": [
+    {
+     "annee": 1970,
+     "jours_station": 3142,
+     "stations": 26,
+     "sous_p10": 94,
+     "pct_sous_p10": 3.0
+    },
+    {
+     "annee": 1971,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 137,
+     "pct_sous_p10": 4.3
+    },
+    {
+     "annee": 1972,
+     "jours_station": 3160,
+     "stations": 26,
+     "sous_p10": 248,
+     "pct_sous_p10": 7.8
+    },
+    {
+     "annee": 1973,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 324,
+     "pct_sous_p10": 10.2
+    },
+    {
+     "annee": 1974,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 475,
+     "pct_sous_p10": 15.0
+    },
+    {
+     "annee": 1975,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 83,
+     "pct_sous_p10": 2.6
+    },
+    {
+     "annee": 1976,
+     "jours_station": 3080,
+     "stations": 26,
+     "sous_p10": 1552,
+     "pct_sous_p10": 50.4
+    },
+    {
+     "annee": 1977,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 115,
+     "pct_sous_p10": 3.6
+    },
+    {
+     "annee": 1978,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 73,
+     "pct_sous_p10": 2.3
+    },
+    {
+     "annee": 1979,
+     "jours_station": 3129,
+     "stations": 26,
+     "sous_p10": 117,
+     "pct_sous_p10": 3.7
+    },
+    {
+     "annee": 1980,
+     "jours_station": 3050,
+     "stations": 25,
+     "sous_p10": 57,
+     "pct_sous_p10": 1.9
+    },
+    {
+     "annee": 1981,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 37,
+     "pct_sous_p10": 1.2
+    },
+    {
+     "annee": 1982,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 194,
+     "pct_sous_p10": 6.1
+    },
+    {
+     "annee": 1983,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 256,
+     "pct_sous_p10": 8.1
+    },
+    {
+     "annee": 1984,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 95,
+     "pct_sous_p10": 3.0
+    },
+    {
+     "annee": 1985,
+     "jours_station": 2970,
+     "stations": 25,
+     "sous_p10": 63,
+     "pct_sous_p10": 2.1
+    },
+    {
+     "annee": 1986,
+     "jours_station": 2886,
+     "stations": 24,
+     "sous_p10": 106,
+     "pct_sous_p10": 3.7
+    },
+    {
+     "annee": 1987,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 207,
+     "pct_sous_p10": 6.5
+    },
+    {
+     "annee": 1988,
+     "jours_station": 3103,
+     "stations": 26,
+     "sous_p10": 13,
+     "pct_sous_p10": 0.4
+    },
+    {
+     "annee": 1989,
+     "jours_station": 3079,
+     "stations": 26,
+     "sous_p10": 689,
+     "pct_sous_p10": 22.4
+    },
+    {
+     "annee": 1990,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 1015,
+     "pct_sous_p10": 32.0
+    },
+    {
+     "annee": 1991,
+     "jours_station": 3170,
+     "stations": 26,
+     "sous_p10": 730,
+     "pct_sous_p10": 23.0
+    },
+    {
+     "annee": 1992,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 491,
+     "pct_sous_p10": 15.5
+    },
+    {
+     "annee": 1993,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 75,
+     "pct_sous_p10": 2.4
+    },
+    {
+     "annee": 1994,
+     "jours_station": 3050,
+     "stations": 25,
+     "sous_p10": 23,
+     "pct_sous_p10": 0.8
+    },
+    {
+     "annee": 1995,
+     "jours_station": 3121,
+     "stations": 26,
+     "sous_p10": 158,
+     "pct_sous_p10": 5.1
+    },
+    {
+     "annee": 1996,
+     "jours_station": 3138,
+     "stations": 26,
+     "sous_p10": 563,
+     "pct_sous_p10": 17.9
+    },
+    {
+     "annee": 1997,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 253,
+     "pct_sous_p10": 8.0
+    },
+    {
+     "annee": 1998,
+     "jours_station": 3050,
+     "stations": 25,
+     "sous_p10": 238,
+     "pct_sous_p10": 7.8
+    },
+    {
+     "annee": 1999,
+     "jours_station": 3050,
+     "stations": 25,
+     "sous_p10": 64,
+     "pct_sous_p10": 2.1
+    },
+    {
+     "annee": 2000,
+     "jours_station": 2957,
+     "stations": 25,
+     "sous_p10": 112,
+     "pct_sous_p10": 3.8
+    },
+    {
+     "annee": 2001,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 4,
+     "pct_sous_p10": 0.1
+    },
+    {
+     "annee": 2002,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 47,
+     "pct_sous_p10": 1.5
+    },
+    {
+     "annee": 2003,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 971,
+     "pct_sous_p10": 30.6
+    },
+    {
+     "annee": 2004,
+     "jours_station": 3081,
+     "stations": 26,
+     "sous_p10": 160,
+     "pct_sous_p10": 5.2
+    },
+    {
+     "annee": 2005,
+     "jours_station": 3069,
+     "stations": 26,
+     "sous_p10": 484,
+     "pct_sous_p10": 15.8
+    },
+    {
+     "annee": 2006,
+     "jours_station": 3131,
+     "stations": 26,
+     "sous_p10": 459,
+     "pct_sous_p10": 14.7
+    },
+    {
+     "annee": 2007,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 186,
+     "pct_sous_p10": 5.9
+    },
+    {
+     "annee": 2008,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 30,
+     "pct_sous_p10": 0.9
+    },
+    {
+     "annee": 2009,
+     "jours_station": 3151,
+     "stations": 26,
+     "sous_p10": 465,
+     "pct_sous_p10": 14.8
+    },
+    {
+     "annee": 2010,
+     "jours_station": 3116,
+     "stations": 26,
+     "sous_p10": 115,
+     "pct_sous_p10": 3.7
+    },
+    {
+     "annee": 2011,
+     "jours_station": 3161,
+     "stations": 26,
+     "sous_p10": 811,
+     "pct_sous_p10": 25.7
+    },
+    {
+     "annee": 2012,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 137,
+     "pct_sous_p10": 4.3
+    },
+    {
+     "annee": 2013,
+     "jours_station": 3080,
+     "stations": 26,
+     "sous_p10": 69,
+     "pct_sous_p10": 2.2
+    },
+    {
+     "annee": 2014,
+     "jours_station": 3104,
+     "stations": 26,
+     "sous_p10": 99,
+     "pct_sous_p10": 3.2
+    },
+    {
+     "annee": 2015,
+     "jours_station": 3144,
+     "stations": 26,
+     "sous_p10": 206,
+     "pct_sous_p10": 6.6
+    },
+    {
+     "annee": 2016,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 131,
+     "pct_sous_p10": 4.1
+    },
+    {
+     "annee": 2017,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 551,
+     "pct_sous_p10": 17.4
+    },
+    {
+     "annee": 2018,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 179,
+     "pct_sous_p10": 5.6
+    },
+    {
+     "annee": 2019,
+     "jours_station": 3092,
+     "stations": 26,
+     "sous_p10": 806,
+     "pct_sous_p10": 26.1
+    },
+    {
+     "annee": 2020,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 572,
+     "pct_sous_p10": 18.0
+    },
+    {
+     "annee": 2021,
+     "jours_station": 3157,
+     "stations": 26,
+     "sous_p10": 138,
+     "pct_sous_p10": 4.4
+    },
+    {
+     "annee": 2022,
+     "jours_station": 3164,
+     "stations": 26,
+     "sous_p10": 1519,
+     "pct_sous_p10": 48.0
+    },
+    {
+     "annee": 2023,
+     "jours_station": 3120,
+     "stations": 26,
+     "sous_p10": 669,
+     "pct_sous_p10": 21.4
+    },
+    {
+     "annee": 2024,
+     "jours_station": 3172,
+     "stations": 26,
+     "sous_p10": 141,
+     "pct_sous_p10": 4.4
+    },
+    {
+     "annee": 2025,
+     "jours_station": 3043,
+     "stations": 25,
+     "sous_p10": 418,
+     "pct_sous_p10": 13.7
+    }
+   ],
+   "sensibilite": {
+    "qualification_bonne_seulement": [
+     {
+      "annee": 1976,
+      "jours_station": 2822,
+      "stations": 26,
+      "sous_p10": 1379,
+      "pct_sous_p10": 48.9
+     },
+     {
+      "annee": 2022,
+      "jours_station": 2226,
+      "stations": 20,
+      "sous_p10": 1105,
+      "pct_sous_p10": 49.6
+     }
+    ],
+    "sans_la_guyane": [
+     {
+      "annee": 1976,
+      "jours_station": 2836,
+      "stations": 24,
+      "sous_p10": 1552,
+      "pct_sous_p10": 54.7
+     },
+     {
+      "annee": 2022,
+      "jours_station": 2920,
+      "stations": 24,
+      "sous_p10": 1519,
+      "pct_sous_p10": 52.0
+     }
+    ],
+    "sans_l_oyapock": [
+     {
+      "annee": 1976,
+      "jours_station": 2958,
+      "stations": 25,
+      "sous_p10": 1552,
+      "pct_sous_p10": 52.5
+     },
+     {
+      "annee": 1990,
+      "jours_station": 3050,
+      "stations": 25,
+      "sous_p10": 1015,
+      "pct_sous_p10": 33.3
+     },
+     {
+      "annee": 2003,
+      "jours_station": 3050,
+      "stations": 25,
+      "sous_p10": 951,
+      "pct_sous_p10": 31.2
+     },
+     {
+      "annee": 2011,
+      "jours_station": 3050,
+      "stations": 25,
+      "sous_p10": 811,
+      "pct_sous_p10": 26.6
+     },
+     {
+      "annee": 2019,
+      "jours_station": 3050,
+      "stations": 25,
+      "sous_p10": 806,
+      "pct_sous_p10": 26.4
+     },
+     {
+      "annee": 2022,
+      "jours_station": 3042,
+      "stations": 25,
+      "sous_p10": 1519,
+      "pct_sous_p10": 49.9
+     }
+    ],
+    "seuil_1971_2000": [
+     {
+      "annee": 1976,
+      "pct": 54.1
+     },
+     {
+      "annee": 2022,
+      "pct": 52.2
+     },
+     {
+      "annee": 2003,
+      "pct": 39.6
+     },
+     {
+      "annee": 2019,
+      "pct": 32.5
+     },
+     {
+      "annee": 2011,
+      "pct": 30.7
+     },
+     {
+      "annee": 1990,
+      "pct": 30.0
+     }
+    ],
+    "une_station_retiree_a_la_fois": {
+     "essais": 26,
+     "memes_quatre_premiers": 26,
+     "1976_avant_2022": 23,
+     "1990_avant_2003": 18,
+     "cinquieme": {
+      "2011": 10,
+      "2019": 16
+     }
+    },
+    "moyenne_1991_2020_pct": 9.8
+   }
+  },
+  {
+   "titre": "Le même mois n'a pas le même sens d'une rivière à l'autre",
+   "denominateur": "débits journaliers renseignés de 1991 à 2020, par station",
+   "requete": "with mois as (select station, month(jour) as mois, median(m3s) as m from debits where m3s is not null and year(jour) between 1991 and 2020 group by all)\nselect station, arg_max(mois, m) as mois_haut, arg_min(mois, m) as mois_bas, round(max(m), 2) as median_haut_m3s, round(min(m), 2) as median_bas_m3s,\n       round(max(m) / nullif(min(m), 0), 1) as rapport\nfrom mois group by station order by rapport desc, station",
+   "resultat": [
+    {
+     "libelle": "Le Lay [Grand] à Saint-Prouant [Monsireigne]",
+     "station": "N300161010",
+     "mois_haut": 1,
+     "mois_bas": 9,
+     "median_haut_m3s": 2.84,
+     "median_bas_m3s": 0.11,
+     "rapport": 25.7
+    },
+    {
+     "libelle": "Le Maroni à Apatou [Langa Tabiki]",
+     "station": "5041000101",
+     "mois_haut": 5,
+     "mois_bas": 11,
+     "median_haut_m3s": 3610.36,
+     "median_bas_m3s": 261.72,
+     "rapport": 13.8
+    },
+    {
+     "libelle": "L'Odet à Ergué-Gabéric - Treodet",
+     "station": "J421191001",
+     "mois_haut": 1,
+     "mois_bas": 9,
+     "median_haut_m3s": 9.2,
+     "median_bas_m3s": 0.68,
+     "rapport": 13.6
+    },
+    {
+     "libelle": "La Petite Creuse à Fresselines [Puy Rageaud]",
+     "station": "L441171001",
+     "mois_haut": 2,
+     "mois_bas": 8,
+     "median_haut_m3s": 10.96,
+     "median_bas_m3s": 0.82,
+     "rapport": 13.4
+    },
+    {
+     "libelle": "L'Oyapock à Saint-Georges [Saut Maripa]",
+     "station": "6020000101",
+     "mois_haut": 5,
+     "mois_bas": 11,
+     "median_haut_m3s": 1696.01,
+     "median_bas_m3s": 159.3,
+     "rapport": 10.6
+    },
+    {
+     "libelle": "La Meuse à Stenay",
+     "station": "B315002001",
+     "mois_haut": 1,
+     "mois_bas": 9,
+     "median_haut_m3s": 84.14,
+     "median_bas_m3s": 9.65,
+     "rapport": 8.7
+    },
+    {
+     "libelle": "L'Helpe Majeure à Taisnières-en-Thiérache",
+     "station": "D015652001",
+     "mois_haut": 1,
+     "mois_bas": 9,
+     "median_haut_m3s": 5.62,
+     "median_bas_m3s": 0.65,
+     "rapport": 8.7
+    },
+    {
+     "libelle": "La Loire à Montjean-sur-Loire",
+     "station": "M530001010",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 1290.2,
+     "median_bas_m3s": 178.35,
+     "rapport": 7.2
+    },
+    {
+     "libelle": "La Dordogne à Cénac-et-Saint-Julien",
+     "station": "P238001001",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 247.01,
+     "median_bas_m3s": 35.03,
+     "rapport": 7.1
+    },
+    {
+     "libelle": "La Vienne à Nouâtre",
+     "station": "L700061001",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 265.16,
+     "median_bas_m3s": 44.27,
+     "rapport": 6.0
+    },
+    {
+     "libelle": "La Roizonne à la Valette [La Rochette]",
+     "station": "W233521001",
+     "mois_haut": 5,
+     "mois_bas": 9,
+     "median_haut_m3s": 4.98,
+     "median_bas_m3s": 0.85,
+     "rapport": 5.9
+    },
+    {
+     "libelle": "La Moselle à Épinal",
+     "station": "A443064001",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 44.11,
+     "median_bas_m3s": 8.27,
+     "rapport": 5.3
+    },
+    {
+     "libelle": "L'Issole à Saint-André-les-Alpes [Mourefrey] - DREAL",
+     "station": "X211401001",
+     "mois_haut": 5,
+     "mois_bas": 9,
+     "median_haut_m3s": 2.79,
+     "median_bas_m3s": 0.54,
+     "rapport": 5.1
+    },
+    {
+     "libelle": "La Garonne à Portet-sur-Garonne",
+     "station": "O200001001",
+     "mois_haut": 5,
+     "mois_bas": 9,
+     "median_haut_m3s": 278.21,
+     "median_bas_m3s": 55.91,
+     "rapport": 5.0
+    },
+    {
+     "libelle": "Le Doubs à Besançon - Moulin Saint-Paul",
+     "station": "U251201001",
+     "mois_haut": 12,
+     "mois_bas": 8,
+     "median_haut_m3s": 112.18,
+     "median_bas_m3s": 22.61,
+     "rapport": 5.0
+    },
+    {
+     "libelle": "La Saône à Mâcon [amont]",
+     "station": "U430001001",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 563.0,
+     "median_bas_m3s": 115.91,
+     "rapport": 4.9
+    },
+    {
+     "libelle": "La Sioule à Pontgibaud",
+     "station": "K322201001",
+     "mois_haut": 2,
+     "mois_bas": 9,
+     "median_haut_m3s": 7.0,
+     "median_bas_m3s": 1.66,
+     "rapport": 4.2
+    },
+    {
+     "libelle": "Le Loing à Épisy",
+     "station": "F439000101",
+     "mois_haut": 1,
+     "mois_bas": 8,
+     "median_haut_m3s": 25.74,
+     "median_bas_m3s": 6.29,
+     "rapport": 4.1
+    },
+    {
+     "libelle": "La Dives à Beaumais",
+     "station": "I202101001",
+     "mois_haut": 2,
+     "mois_bas": 9,
+     "median_haut_m3s": 2.0,
+     "median_bas_m3s": 0.52,
+     "rapport": 3.8
+    },
+    {
+     "libelle": "L'Esteron au Broc [La Clave]",
+     "station": "Y643401001",
+     "mois_haut": 12,
+     "mois_bas": 8,
+     "median_haut_m3s": 6.57,
+     "median_bas_m3s": 1.73,
+     "rapport": 3.8
+    },
+    {
+     "libelle": "La Nive des Aldudes à Saint-Étienne-de-Baïgorry",
+     "station": "Q916461001",
+     "mois_haut": 2,
+     "mois_bas": 9,
+     "median_haut_m3s": 6.84,
+     "median_bas_m3s": 2.02,
+     "rapport": 3.4
+    },
+    {
+     "libelle": "La Bourbre à Tignieu-Jameyzieu",
+     "station": "V177401001",
+     "mois_haut": 2,
+     "mois_bas": 9,
+     "median_haut_m3s": 9.12,
+     "median_bas_m3s": 2.83,
+     "rapport": 3.2
+    },
+    {
+     "libelle": "Le Rhône à Tarascon - CNR",
+     "station": "V720001001",
+     "mois_haut": 1,
+     "mois_bas": 9,
+     "median_haut_m3s": 1941.15,
+     "median_bas_m3s": 845.71,
+     "rapport": 2.3
+    },
+    {
+     "libelle": "Le Therain à Maysel",
+     "station": "H774202001",
+     "mois_haut": 2,
+     "mois_bas": 8,
+     "median_haut_m3s": 9.69,
+     "median_bas_m3s": 5.0,
+     "rapport": 1.9
+    },
+    {
+     "libelle": "La Canche à Brimeux",
+     "station": "E540031001",
+     "mois_haut": 3,
+     "mois_bas": 9,
+     "median_haut_m3s": 14.93,
+     "median_bas_m3s": 8.97,
+     "rapport": 1.7
+    },
+    {
+     "libelle": "Le courant de Soustons à Magescq",
+     "station": "S421401001",
+     "mois_haut": 2,
+     "mois_bas": 8,
+     "median_haut_m3s": 1.14,
+     "median_bas_m3s": 0.72,
+     "rapport": 1.6
+    }
+   ]
+  },
+  {
+   "titre": "La période de référence change la comparaison",
+   "denominateur": "stations ayant au moins 90 % des jours de juin à septembre dans chaque période",
+   "requete": "with p as (\n  select station, case when year(jour) between 1971 and 2000 then 'a' end as p1, case when year(jour) between 1991 and 2020 then 'b' end as p2, m3s\n  from debits where m3s is not null and month(jour) between 6 and 9 and year(jour) between 1971 and 2020\n)\nselect station, round(median(m3s) filter (where p1 = 'a'), 3) as median_ete_1971_2000, round(median(m3s) filter (where p2 = 'b'), 3) as median_ete_1991_2020,\n       round(100.0 * (median(m3s) filter (where p2 = 'b') / median(m3s) filter (where p1 = 'a') - 1), 1) as ecart_pct\nfrom p group by station having count(*) filter (where p1 = 'a') >= 3294 and count(*) filter (where p2 = 'b') >= 3294 order by ecart_pct, station",
+   "resultat": [
+    {
+     "libelle": "La Roizonne à la Valette [La Rochette]",
+     "station": "W233521001",
+     "median_ete_1971_2000": 2.141,
+     "median_ete_1991_2020": 1.465,
+     "ecart_pct": -31.6
+    },
+    {
+     "libelle": "La Bourbre à Tignieu-Jameyzieu",
+     "station": "V177401001",
+     "median_ete_1971_2000": 4.44,
+     "median_ete_1991_2020": 3.553,
+     "ecart_pct": -20.0
+    },
+    {
+     "libelle": "La Garonne à Portet-sur-Garonne",
+     "station": "O200001001",
+     "median_ete_1971_2000": 98.223,
+     "median_ete_1991_2020": 78.908,
+     "ecart_pct": -19.7
+    },
+    {
+     "libelle": "La Moselle à Épinal",
+     "station": "A443064001",
+     "median_ete_1971_2000": 13.529,
+     "median_ete_1991_2020": 10.889,
+     "ecart_pct": -19.5
+    },
+    {
+     "libelle": "La Saône à Mâcon [amont]",
+     "station": "U430001001",
+     "median_ete_1971_2000": 158.0,
+     "median_ete_1991_2020": 127.912,
+     "ecart_pct": -19.0
+    },
+    {
+     "libelle": "L'Issole à Saint-André-les-Alpes [Mourefrey] - DREAL",
+     "station": "X211401001",
+     "median_ete_1971_2000": 1.125,
+     "median_ete_1991_2020": 0.927,
+     "ecart_pct": -17.6
+    },
+    {
+     "libelle": "La Dives à Beaumais",
+     "station": "I202101001",
+     "median_ete_1971_2000": 0.75,
+     "median_ete_1991_2020": 0.636,
+     "ecart_pct": -15.3
+    },
+    {
+     "libelle": "La Meuse à Stenay",
+     "station": "B315002001",
+     "median_ete_1971_2000": 14.469,
+     "median_ete_1991_2020": 12.41,
+     "ecart_pct": -14.2
+    },
+    {
+     "libelle": "La Loire à Montjean-sur-Loire",
+     "station": "M530001010",
+     "median_ete_1971_2000": 280.0,
+     "median_ete_1991_2020": 240.828,
+     "ecart_pct": -14.0
+    },
+    {
+     "libelle": "Le Therain à Maysel",
+     "station": "H774202001",
+     "median_ete_1971_2000": 6.2,
+     "median_ete_1991_2020": 5.385,
+     "ecart_pct": -13.1
+    },
+    {
+     "libelle": "L'Esteron au Broc [La Clave]",
+     "station": "Y643401001",
+     "median_ete_1971_2000": 2.296,
+     "median_ete_1991_2020": 1.999,
+     "ecart_pct": -12.9
+    },
+    {
+     "libelle": "La Nive des Aldudes à Saint-Étienne-de-Baïgorry",
+     "station": "Q916461001",
+     "median_ete_1971_2000": 2.83,
+     "median_ete_1991_2020": 2.488,
+     "ecart_pct": -12.1
+    },
+    {
+     "libelle": "L'Helpe Majeure à Taisnières-en-Thiérache",
+     "station": "D015652001",
+     "median_ete_1971_2000": 0.805,
+     "median_ete_1991_2020": 0.712,
+     "ecart_pct": -11.5
+    },
+    {
+     "libelle": "La Sioule à Pontgibaud",
+     "station": "K322201001",
+     "median_ete_1971_2000": 2.37,
+     "median_ete_1991_2020": 2.096,
+     "ecart_pct": -11.5
+    },
+    {
+     "libelle": "La Petite Creuse à Fresselines [Puy Rageaud]",
+     "station": "L441171001",
+     "median_ete_1971_2000": 1.315,
+     "median_ete_1991_2020": 1.167,
+     "ecart_pct": -11.2
+    },
+    {
+     "libelle": "Le Rhône à Tarascon - CNR",
+     "station": "V720001001",
+     "median_ete_1971_2000": 1100.25,
+     "median_ete_1991_2020": 996.523,
+     "ecart_pct": -9.4
+    },
+    {
+     "libelle": "Le courant de Soustons à Magescq",
+     "station": "S421401001",
+     "median_ete_1971_2000": 0.824,
+     "median_ete_1991_2020": 0.755,
+     "ecart_pct": -8.4
+    },
+    {
+     "libelle": "La Dordogne à Cénac-et-Saint-Julien",
+     "station": "P238001001",
+     "median_ete_1971_2000": 56.5,
+     "median_ete_1991_2020": 52.474,
+     "ecart_pct": -7.1
+    },
+    {
+     "libelle": "La Vienne à Nouâtre",
+     "station": "L700061001",
+     "median_ete_1971_2000": 62.352,
+     "median_ete_1991_2020": 58.076,
+     "ecart_pct": -6.9
+    },
+    {
+     "libelle": "Le Loing à Épisy",
+     "station": "F439000101",
+     "median_ete_1971_2000": 7.903,
+     "median_ete_1991_2020": 7.585,
+     "ecart_pct": -4.0
+    },
+    {
+     "libelle": "Le Maroni à Apatou [Langa Tabiki]",
+     "station": "5041000101",
+     "median_ete_1971_2000": 1751.266,
+     "median_ete_1991_2020": 1714.405,
+     "ecart_pct": -2.1
+    },
+    {
+     "libelle": "La Canche à Brimeux",
+     "station": "E540031001",
+     "median_ete_1971_2000": 9.874,
+     "median_ete_1991_2020": 10.129,
+     "ecart_pct": 2.6
+    },
+    {
+     "libelle": "Le Doubs à Besançon - Moulin Saint-Paul",
+     "station": "U251201001",
+     "median_ete_1971_2000": 28.528,
+     "median_ete_1991_2020": 29.395,
+     "ecart_pct": 3.0
+    },
+    {
+     "libelle": "L'Odet à Ergué-Gabéric - Treodet",
+     "station": "J421191001",
+     "median_ete_1971_2000": 0.94,
+     "median_ete_1991_2020": 1.006,
+     "ecart_pct": 7.1
+    }
+   ]
+  }
+ ],
+ "derive": {
+  "fichier": "data/derive/debits.parquet",
+  "octets": 2660130,
+  "lignes": 735491,
+  "seuils": {
+   "fichier": "data/derive/seuils.parquet",
+   "octets": 183451,
+   "lignes": 19032
+  }
+ }
+}
