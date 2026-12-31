@@ -1,0 +1,13 @@
+:8080 {
+	# memoire-rivieres : l'API seule. L'interface ajoutera son service web ici.
+	encode zstd gzip
+	redir /projects/memoire-rivieres /projects/memoire-rivieres/ permanent
+	handle /projects/memoire-rivieres/api/* {
+		uri strip_prefix /projects/memoire-rivieres
+		reverse_proxy memoire-rivieres-api:8000
+	}
+	handle /projects/memoire-rivieres/health {
+		uri strip_prefix /projects/memoire-rivieres
+		reverse_proxy memoire-rivieres-api:8000
+	}
+}
