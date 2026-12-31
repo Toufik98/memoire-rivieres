@@ -170,8 +170,17 @@ test("B14, clavier seul à 360 px, tableau égal au CSV", async ({ page }) => {
   await page.getByRole("tab", { name: "Profil" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Paysage" })).toBeFocused();
-  await expect(page.locator("#scene canvas")).toBeVisible();
+  await expect(page.locator("#scene canvas").first()).toBeVisible();
+  // Avec le relief, les points de vue précèdent la scène ; sans WebGL, ils n'existent pas.
   await page.keyboard.press("Tab");
+  if (await page.locator("#points-de-vue").isVisible()) {
+    await expect(page.getByRole("button", { name: "De face" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "De dessus" })).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Tab");
+  }
   await expect(page.locator("#scene")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(answer(page)).toContainText("Le 15 août 2023");
@@ -193,8 +202,8 @@ test("B14, clavier seul à 360 px, tableau égal au CSV", async ({ page }) => {
   expect(lines).toHaveLength(365);
 });
 
-test("aucun débordement, aucune cible trop petite", async ({ page }) => {
-  for (const width of [320, 360, 768, 1024, 1440]) for (const path of ["", at(OYAPOCK, 2005, "11-15", "&v=date"), "methode/", "en/"]) {
+for (const width of [320, 360, 768, 1024, 1440]) test(`aucun débordement, aucune cible trop petite à ${width} px`, async ({ page }) => {
+  for (const path of ["", at(OYAPOCK, 2005, "11-15", "&v=date"), "methode/", "en/"]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(path || "./");
     await page.waitForLoadState("networkidle");
