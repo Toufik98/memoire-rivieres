@@ -134,7 +134,7 @@ Une grille année x 366 jours, sans référence ni code qualité.
 ```
 
 - **`m3s[a][j]`** : débit de l'année `first_year + a`, au rang `j` d'un calendrier **bissextile**. `m3s` a `last_year - first_year + 1` lignes de 366 valeurs exactement.
-- **Rangs `j`** : 0 le 1er janvier, 58 le 28 février, 59 le 29 février, 60 le 1er mars, 226 le 15 août, 365 le 31 décembre. Une date garde le même rang toutes les années.
+- **Rangs `j`** : 0 le 1er janvier, 58 le 28 février, 59 le 29 février, 60 le 1er mars, 227 le 15 août, 365 le 31 décembre. Une date garde le même rang toutes les années.
 - **29 février** : hors année bissextile, le rang 59 vaut toujours `null`, car la date n'existe pas. Relier alors les rangs 58 et 60 : ce n'est pas combler un trou. Exemple, rangs 57 à 61 : 2020 donne `[152.798,204.807,217.611,215.015,243.375]`, 2022 donne `[140.709,116.506,null,96.106,87.399]`.
 - **Absences** : tout autre `null` est une absence, jamais 0 ; ne rien relier. Avant `period.from` et après `period.to`, ce n'est pas un trou mais l'extérieur de la série.
 - **Années vides** : aucune n'est sautée. La Bourbre a 118 lignes, de 1909 à 2026, dont 53 entièrement `null`. La profondeur reste donc proportionnelle au temps.
