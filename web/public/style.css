@@ -25,7 +25,7 @@ button, input, select { font: inherit; color: inherit; }
 .skip { position: absolute; left: var(--edge); top: -5rem; background: var(--ink); color: var(--mist); padding: .75rem 1rem; z-index: 3; }
 .skip:focus { top: .5rem; }
 
-.top, .answer, .tabs, .more, .foot, .text, .wide-text { max-width: 90rem; margin-inline: auto; padding-inline: var(--edge); }
+.top, .answer, .notice, .tabs, .more, .foot, .text, .wide-text { max-width: 90rem; margin-inline: auto; padding-inline: var(--edge); }
 header { position: relative; margin-bottom: .75rem; }
 .ridges { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ridge-p90 { fill: #d0dfe1; }
@@ -43,9 +43,11 @@ h1, h2, h3, .home { word-spacing: .12em; }
 .phrase b { font-weight: 700; color: var(--madder); white-space: nowrap; }
 .phrase em { font-style: normal; font-weight: 700; }
 .status:not(:empty) { margin-top: .5rem; font-weight: 600; font-size: .9rem; }
+.notice { position: sticky; top: 0; z-index: 2; background: var(--mist); }
+.notice:not(:empty) { padding-block: .25rem; border-bottom: 1.5px solid var(--line); }
 .link { background: none; border: 0; padding: 0; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 
-.tabs { display: flex; gap: 1.25rem; margin-top: .4rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .4rem; }
 .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: .5rem 0 .3rem; min-height: 2.75rem; font-weight: 600; color: var(--soft); cursor: pointer; }
 .tabs [aria-selected=true] { color: var(--ink); border-color: var(--madder); }
 
@@ -61,6 +63,8 @@ h1, h2, h3, .home { word-spacing: .12em; }
 .plot .axis { top: 100%; height: 1.4rem; }
 .plot { margin-bottom: 1.5rem; }
 .defs { position: absolute; width: 0; height: 0; }
+[data-unread] :is(#profil-dessin, #curseur, #date-dessin, #lecture) { visibility: hidden; }
+[data-unread] #profil .frame { background: #f3f8f7; }
 [data-range=near] .wide, [data-range=whole] .narrow { display: none; }
 .standing { display: none; }
 .hill.far { fill: var(--far); }
@@ -100,8 +104,14 @@ rect.rides { fill: url(#rides-c); }
 .key.hole { background: #fff; }
 .key.near { background: repeating-linear-gradient(var(--ripple, #a9c4cb) 0 2px, var(--near) 2px 6px); }
 
-.scene { position: relative; height: 21rem; background: repeating-linear-gradient(135deg, #fff 0 3px, var(--mist) 3px 8px); overflow: hidden; }
-.cells { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; cursor: crosshair; touch-action: pan-y; }
+.stage { position: relative; }
+.stage .status { padding-inline: var(--edge); }
+.scene { position: relative; height: 21rem; overflow: hidden; }
+/* L'attente et l'échec ne ressemblent pas à une absence : cadre uni, sans hachures. */
+[data-wait] .scene { background: #f3f8f7; }
+[data-wait] .scene > * { visibility: hidden; }
+[data-wait] .status { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.cells { position: absolute; inset: 0; width: 100%; height: 100%; background: repeating-linear-gradient(135deg, #fff 0 3px, var(--mist) 3px 8px); image-rendering: pixelated; cursor: crosshair; touch-action: pan-y; }
 .crossing i { position: absolute; pointer-events: none; }
 .crossing i:first-child { top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--ink); outline: 1px solid rgb(220 232 232 / .7); }
 .crossing i:last-child { left: 0; right: 0; height: 3px; margin-top: -1.5px; background: var(--madder); outline: 1.5px solid var(--mist); }
@@ -127,11 +137,11 @@ select { padding: 0 .6rem; text-overflow: ellipsis; }
 .stepper { display: flex; }
 .stepper input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; text-align: center; padding: 0; -moz-appearance: textfield; appearance: textfield; font-variant-numeric: tabular-nums; }
 .stepper input::-webkit-inner-spin-button { display: none; }
-.stepper button { width: 2.75rem; flex: none; border: 0; background: none; font-size: 1.4rem; line-height: 1; cursor: pointer; }
-.choice { display: flex; }
+.stepper button { width: min(2.75rem, max(44px, 15%)); flex: none; border: 0; background: none; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.choice { display: flex; flex-wrap: wrap; padding: 1.5px 0 0 1.5px; }
 .choice label { position: relative; flex: 1; }
 .choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.choice label > span, .choice button { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 .75rem; background: #f3f8f7; border: 1.5px solid var(--line); margin-left: -1.5px; font-weight: 500; }
+.choice label > span, .choice button { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 .75rem; background: #f3f8f7; border: 1.5px solid var(--line); margin: -1.5px 0 0 -1.5px; font-weight: 500; white-space: nowrap; }
 .choice button { cursor: pointer; }
 .choice input:checked + span, .choice [aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .choice input:disabled + span { background: none; color: var(--soft); text-decoration: line-through; }
@@ -192,6 +202,19 @@ tbody th { font-weight: 400; }
 .here > * { background: #f3f8f7; font-weight: 700; }
 .foot { margin-top: 3rem; padding-block: 1.25rem 2.5rem; display: grid; gap: .5rem; border-top: 1px solid var(--line); }
 
+/* Texte très agrandi sur un petit écran : la largeur se compte en lettres. */
+@media (max-width: 18rem) {
+  .summers li { grid-template-columns: auto 1fr; gap: 0 .75rem; padding-block: .35rem; }
+  .summers .bar { grid-column: 1 / -1; order: 1; }
+  .summers .link { grid-column: 1 / -1; order: 2; justify-self: start; }
+  .card dl > div { flex-wrap: wrap; gap: 0 1rem; }
+  .card dd { text-align: left; }
+  /* La date et l'icône du calendrier prennent toute une ligne, les deux flèches la suivante. */
+  .stepper { flex-wrap: wrap; }
+  .stepper input { flex: 1 0 100%; order: -1; min-height: 2.75rem; }
+  .stepper button { flex: 1; border-top: 1.5px solid var(--line); }
+  .button { padding-block: .4rem; }
+}
 @media (min-width: 40rem) {
   :root { --edge: 2rem; }
   .phrase { font-size: 1.8rem; }
@@ -203,6 +226,8 @@ tbody th { font-weight: 400; }
 @media (min-width: 64rem) {
   .tabs, .narrow-only { display: none; }
   .answer { padding-block: 1rem 1.5rem; }
+  .notice { position: static; }
+  .notice:not(:empty) { margin-top: -1rem; padding-bottom: 1rem; border: 0; }
   .phrase { font-size: 2.1rem; line-height: 1.25; max-width: 62rem; }
   .board { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; column-gap: 2.5rem; padding-inline: var(--edge); }
   .board .panel { display: block; }
@@ -231,4 +256,24 @@ tbody th { font-weight: 400; }
 @media (min-width: 80rem) {
   .controls { grid-template-columns: 1.75fr 1.05fr .75fr 1fr 1.15fr; }
   .field, .field[role] { grid-column: auto; }
+}
+@media print {
+  :root { --mist: #fff; --edge: 0; }
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; font-size: 11pt; }
+  .skip, .ridges, .lang, .tabs, .notice, .tools, .actions, .copy, #lien-etat, .link, .stepper button, #curseur, .viewpoints { display: none !important; }
+  /* Ne reste que ce qui est choisi, en clair : lisible même sans les fonds. */
+  .choice label:not(:has(:checked)) { display: none; }
+  .choice input:checked + span { justify-content: flex-start; min-height: 0; padding: 0; background: #fff; color: var(--ink); border: 0; font-weight: 700; }
+  select, .stepper { border: 0; background: none; min-height: 0; padding: 0; font-weight: 700; -webkit-appearance: none; appearance: none; }
+  .stepper input { text-align: left; font-weight: 700; }
+  details:not([open]), ::-webkit-calendar-picker-indicator { display: none; }
+  .key { outline: 1px solid var(--line); }
+  [data-range] .wide { display: block; }
+  [data-range] .narrow { display: none; }
+  .scroll { max-height: none; overflow: visible; }
+  table, .text table { min-width: 0; width: 100%; font-size: 7.5pt; }
+  th, td { padding: .15rem .4rem .15rem 0; white-space: normal; }
+  thead th { position: static; }
+  tr, .plot, .stage, .finding, .field { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
 }

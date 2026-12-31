@@ -69,11 +69,13 @@ export function home(source: Source, lang: Lang): string {
   const tab = (id: string, name: string, on: boolean) => `<button type="button" role="tab" id="onglet-${id}" data-tab="${id}" aria-controls="${{ profile: "profil", landscape: "paysage", date: "date" }[id]}" aria-selected="${on}"${on ? "" : ' tabindex="-1"'}>${name}</button>`;
   const step = (move: string, sign: string, label: string) => `<button type="button" data-step="${move}" aria-label="${label}">${sign}</button>`;
   const names = fr ? ["Profil", "Paysage", "Cette date"] : ["Profile", "Landscape", "This date"];
-  const body = `<section class="answer" aria-label="${fr ? "Réponse" : "Answer"}">
+  const body = `<div class="reply">
+<section class="answer" aria-label="${fr ? "Réponse" : "Answer"}">
 <p id="phrase" class="phrase">${view.answer(name, day, "1991-2020", lang)}</p>
-<p id="etat" class="status" role="status"></p>
+<p id="fraicheur" class="status"></p>
 <noscript><p class="status">${fr ? "Sans JavaScript, cette page montre une seule date." : "Without JavaScript, this page shows a single date."}</p></noscript>
 </section>
+<p id="etat" class="status notice" role="status"></p>
 <div class="tabs" role="tablist" aria-label="${fr ? "Vues" : "Views"}">${tab("profile", names[0]!, true)}${tab("landscape", names[1]!, false)}${tab("date", names[2]!, false)}</div>
 <div class="board">
 <section id="profil" class="panel" role="tabpanel" aria-labelledby="onglet-profile">
@@ -86,9 +88,9 @@ export function home(source: Source, lang: Lang): string {
 <section id="paysage" class="panel" role="tabpanel" aria-labelledby="onglet-landscape" data-kind="2d">
 <h2>${fr ? "Toutes les années" : "Every year"}</h2>
 <div id="points-de-vue" class="choice viewpoints" hidden>${([["front", "De face", "Front"], ["side", "De côté", "Side"], ["top", "De dessus", "Top"]] as const).map(([id, a, b], i) => `<button type="button" data-viewpoint="${id}" aria-pressed="${!i}">${fr ? a : b}</button>`).join("")}</div>
-<div id="scene" class="scene" tabindex="0" role="group" aria-label="${fr ? "Paysage des années. Flèches gauche et droite : un jour. Haut et bas : une année." : "Landscape of the years. Left and right arrows: one day. Up and down: one year."}"></div>
+<div id="cadre" class="stage"><div id="scene" class="scene" tabindex="0" role="group" aria-label="${fr ? "Paysage des années. Flèches gauche et droite : un jour. Haut et bas : une année." : "Landscape of the years. Left and right arrows: one day. Up and down: one year."}"></div>
+<p id="paysage-etat" class="status" role="status"></p></div>
 <p id="paysage-valeur" class="written"></p>
-<p id="paysage-etat" class="status" role="status"></p>
 <p class="scale-name flat-only">${t.topScale}</p>
 <p class="scale-name solid-only">${t.ridgeScale}</p>
 </section>
@@ -107,6 +109,7 @@ export function home(source: Source, lang: Lang): string {
 <div class="field" role="radiogroup" aria-labelledby="titre-echelle"><span id="titre-echelle" class="label">${fr ? "Échelle des débits" : "Flow scale"}</span><span class="choice"><label><input type="radio" name="echelle" value="log" checked><span>${fr ? "Logarithmique" : "Logarithmic"}</span></label><label><input type="radio" name="echelle" value="linear"><span>${fr ? "Linéaire" : "Linear"}</span></label></span></div>
 </fieldset>
 </aside>
+</div>
 </div>
 <p id="annonce" class="visually-hidden" role="status"></p>
 <section class="more" aria-label="${fr ? "Données exactes" : "Exact data"}">

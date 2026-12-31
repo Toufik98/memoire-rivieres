@@ -106,7 +106,7 @@ test("B9, fins de série", async ({ page }) => {
   await expect(state(page)).toContainText("Pas de données en 2025.");
   await expect(answer(page)).toContainText("Le 15 août 2024, le Rhône à Tarascon");
   await open(page, at("K4180010", 2022, "08-15"));
-  await expect(state(page)).toContainText("Ce lien est incomplet");
+  await expect(state(page)).toContainText("K4180010 est un code de site");
   await open(page, at(DOUBS, 2026, "08-15"));
   await expect(reading(page)).toContainText("Données encore révisables");
   await expect(reading(page)).toContainText("Année en cours");

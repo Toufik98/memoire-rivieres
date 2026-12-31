@@ -1,6 +1,5 @@
 :8080 {
 	# memoire-rivieres
-	encode zstd gzip
 	redir /projects/memoire-rivieres /projects/memoire-rivieres/ permanent
 	handle /projects/memoire-rivieres/* {
 		uri strip_prefix /projects/memoire-rivieres

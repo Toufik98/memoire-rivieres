@@ -1,0 +1,262 @@
+/** Points relevés par la recette indépendante du 31 décembre 2026 : G1 à G5, M1 à M4. */
+import { expect, type Page, type Route, test } from "@playwright/test";
+
+const DOUBS = "U251201001", LAY = "N300161010", BOURBRE = "V177401001", OYAPOCK = "6020000101";
+const DESKTOP = { width: 1440, height: 900 };
+test.beforeEach(async ({ page }) => {
+  page.on("pageerror", (error) => { throw error; });
+  // Une demande coupée par la machine, et non par l'essai, dit pourquoi : ERR_NETWORK_CHANGED vient du réseau de Docker.
+  page.on("requestfailed", (request) => {
+    const why = request.failure()!.errorText;
+    if (!/ERR_FAILED|ERR_ABORTED/.test(why)) console.log(`${why} ${request.url()}`);
+  });
+  // Vue 2D : ces essais portent sur la page, pas sur le relief.
+  await page.route("**/app/landscape3d.js", (route) => route.fulfill({ contentType: "text/javascript", body: "export const mount = null;" }));
+});
+const ready = async (page: Page) => {
+  await expect(page.locator("#station")).toBeEnabled();
+  await expect(page.locator("body")).not.toHaveAttribute("aria-busy");
+};
+const open = async (page: Page, path = "./") => { await page.goto(path); await ready(page); };
+const answer = (page: Page) => page.locator("#phrase");
+const state = (page: Page) => page.locator("#etat");
+const cells = (page: Page) => page.locator("#scene canvas");
+const written = (page: Page) => page.locator("#paysage-valeur");
+const wait = (page: Page) => page.locator("#paysage-etat");
+/** Retient une demande jusqu'à ce que l'essai décide de sa fin. */
+async function hold(page: Page, url: string): Promise<(end?: "fail") => Promise<void>> {
+  let give = (_: "fail" | undefined) => {};
+  const end = new Promise<"fail" | undefined>((resolve) => { give = resolve; });
+  const handler = async (route: Route) => { if (await end) await route.abort(); else await route.continue(); };
+  await page.route(url, handler);
+  return async (how) => { give(how); await page.unroute(url, handler); };
+}
+
+test("G1, le paysage de l'ancienne rivière disparaît pendant le chargement et après un échec", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await open(page);
+  await expect(cells(page)).toBeVisible();
+  await expect(written(page)).toContainText("8,688");
+  const end = await hold(page, `**/${BOURBRE}/landscape`);
+  await page.locator("#station").selectOption(BOURBRE);
+  await expect(answer(page)).toContainText("la Bourbre");
+  const blank = async () => {
+    await expect(cells(page)).toBeHidden();
+    await expect(written(page)).not.toContainText("8,688");
+  };
+  await blank();
+  await expect(wait(page)).toHaveText("Chargement du paysage…");
+  await end("fail");
+  await expect(wait(page)).toContainText("Le paysage de cette rivière n'a pas pu être chargé.");
+  await blank();
+  await wait(page).getByRole("button", { name: "Réessayer" }).click();
+  await expect(cells(page)).toBeVisible();
+  await expect(wait(page)).toBeEmpty();
+});
+
+test("G1, une rivière changée pendant l'ouverture du paysage ne laisse pas voir la première", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const view = await hold(page, "**/app/topview.js"), grid = await hold(page, `**/${BOURBRE}/landscape`);
+  const asked = page.waitForRequest("**/app/topview.js");
+  await open(page);
+  await asked;
+  await page.locator("#station").selectOption(BOURBRE);
+  await expect(answer(page)).toContainText("la Bourbre");
+  await view();
+  await expect(cells(page)).toBeAttached();
+  await expect(cells(page)).toBeHidden();
+  await expect(wait(page)).toHaveText("Chargement du paysage…");
+  await grid();
+  await expect(cells(page)).toBeVisible();
+});
+
+for (const [name, cut] of [["les stations", /\/(meta|stations)$/], ["l'année", /\/years\//]] as const) test(`G2, lien ouvert pendant une panne qui touche ${name} : adresse et sélection gardées`, async ({ page }) => {
+  const search = `?s=${LAY}&y=1990&d=12-01&ref=1971-2000&v=date&snap=000000000000`;
+  const down = (route: Route) => route.abort();
+  await page.route(cut, down);
+  await page.goto(search);
+  await expect(state(page).getByRole("button", { name: "Réessayer" })).toBeVisible();
+  const kept = async () => {
+    expect(new URL(page.url()).search).toBe(search);
+    await expect(answer(page)).toContainText("1er décembre 1990");
+    await expect(answer(page)).not.toContainText("Doubs");
+    for (const id of ["lecture", "profil-dessin", "date-dessin"]) await expect(page.locator(`#${id}`)).not.toBeVisible();
+    await expect(page.locator("#station")).toHaveValue(LAY);
+    await expect(page.locator("#annee")).toHaveValue("1990");
+    await expect(page.locator("#csv")).toHaveAttribute("href", new RegExp(LAY));
+    await expect(page.locator("#langue")).toHaveAttribute("href", /y=1990&d=12-01/);
+  };
+  await kept();
+  // Le tableau de l'année ne montre pas non plus le Doubs, et un essai raté ne perd rien.
+  await page.locator("#tableau-annee summary").click();
+  await expect(page.locator("#table-annee tr")).toHaveCount(0);
+  await state(page).getByRole("button", { name: "Réessayer" }).click();
+  await expect(state(page).getByRole("button", { name: "Réessayer" })).toBeVisible();
+  await kept();
+  await page.unroute(cut, down);
+  await state(page).getByRole("button", { name: "Réessayer" }).click();
+  await expect(answer(page)).toContainText("Le 1er décembre 1990, le Lay à Saint-Prouant");
+  await ready(page);
+  await expect(page.locator("#table-annee tbody tr")).toHaveCount(365);
+  await expect(page.getByRole("radio", { name: "1971-2000" })).toBeChecked();
+  await expect(page.getByRole("tab", { name: "Cette date" })).toHaveAttribute("aria-selected", "true");
+  await expect(state(page)).toContainText("Données révisées");
+  expect(new URL(page.url()).search).toBe(search.replace(/&snap=.*/, ""));
+});
+
+test("G2, panne sans lien : changer d'onglet garde Réessayer", async ({ page }) => {
+  const down = (route: Route) => route.abort();
+  await page.route("**/api/v1/**", down);
+  await page.goto("./");
+  await expect(answer(page)).toContainText("8,69");
+  await page.getByRole("tab", { name: "Paysage" }).click();
+  await expect(state(page).getByRole("button", { name: "Réessayer" })).toBeVisible();
+  await page.unroute("**/api/v1/**", down);
+  await state(page).getByRole("button", { name: "Réessayer" }).click();
+  await ready(page);
+  await expect(cells(page)).toBeVisible();
+});
+
+test("G3, chargement et échec du paysage : un mot, aucune hachure", async ({ page }) => {
+  const frame = () => page.locator("#scene").evaluate((scene) => getComputedStyle(scene).backgroundImage);
+  await open(page);
+  const end = await hold(page, "**/landscape");
+  await page.getByRole("tab", { name: "Paysage" }).click();
+  await expect(wait(page)).toHaveText("Chargement du paysage…");
+  await expect(wait(page)).toBeInViewport();
+  expect(await frame()).toBe("none");
+  await end("fail");
+  await expect(wait(page).getByRole("button", { name: "Réessayer" })).toBeInViewport();
+  expect(await frame()).toBe("none");
+  // M3 : le message ne touche pas le bord.
+  expect(await wait(page).evaluate((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getBoundingClientRect().left; })).toBeGreaterThanOrEqual(16);
+  await wait(page).getByRole("button", { name: "Réessayer" }).click();
+  // Les vraies absences, elles, restent hachurées.
+  await expect(cells(page)).toBeVisible();
+  expect(await cells(page).evaluate((canvas) => getComputedStyle(canvas).backgroundImage)).toContain("repeating-linear-gradient");
+});
+
+test("M3, message sous le paysage : écarté du bord", async ({ page }) => {
+  await page.route("**/app/landscape3d.js", (route) => route.fulfill({ contentType: "text/javascript", body: "export const mount = async () => null;" }));
+  await open(page);
+  await page.getByRole("tab", { name: "Paysage" }).click();
+  await expect(wait(page)).toContainText("Le paysage ne peut pas s'afficher ici.");
+  expect(await wait(page).evaluate((p) => { const range = document.createRange(); range.selectNodeContents(p); return range.getBoundingClientRect().left; })).toBeGreaterThanOrEqual(16);
+});
+
+test("G4, texte à 200 % à 360 px : rien ne dépasse, rien n'est coupé", async ({ playwright, baseURL }) => {
+  const browser = await playwright.chromium.launch({ args: ["--blink-settings=defaultFontSize=32"] });
+  try {
+    const page = await browser.newPage({ baseURL: baseURL!, viewport: { width: 360, height: 740 }, locale: "fr-FR" });
+    for (const path of ["./", "en/", `?s=${OYAPOCK}&y=2005&d=11-15&v=paysage`, "methode/", "en/method/"]) {
+      await page.goto(path);
+      if (!path.includes("method")) await ready(page);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("32px");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
+      if (path.includes("method")) continue;
+      const cut = await page.evaluate(() => {
+        const found: string[] = [], ruler = document.createElement("canvas").getContext("2d")!;
+        const date = document.getElementById("jour")!, style = getComputedStyle(date);
+        ruler.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        // La date et l'icône du calendrier, large d'un peu plus d'une lettre.
+        if (date.clientWidth < ruler.measureText("15/08/2022").width + 1.5 * parseFloat(style.fontSize)) found.push("date");
+        for (const year of document.querySelectorAll<HTMLElement>(".when")) if (year.offsetHeight > 60) found.push(`année ${year.textContent}`);
+        for (const bar of document.querySelectorAll(".bar")) if (bar.getBoundingClientRect().width < 100) found.push("barre");
+        for (const text of document.querySelectorAll<HTMLElement>(".choice span, .tabs button")) if (text.scrollWidth > text.clientWidth + 1 || text.getBoundingClientRect().right > innerWidth) found.push(text.textContent!);
+        return found;
+      });
+      expect(cut, path).toEqual([]);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("G5, impression : choix actif, légende, tableau entier, paysage à sa taille", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await open(page, `?s=${DOUBS}&y=2022&d=08-15&v=paysage`);
+  await expect(cells(page)).toBeVisible();
+  await page.locator("#tableau-annee summary").click();
+  await expect(page.locator("#table-annee tbody tr")).toHaveCount(365);
+  const width = await page.locator("#scene").evaluate((scene: HTMLElement) => scene.offsetWidth);
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await page.emulateMedia({ media: "print" });
+  await page.setViewportSize({ width: 718, height: 1000 }); // Une page A4 et ses marges.
+  const chosen = page.locator("[name=reference]:checked + span");
+  const [ink, paper, adjust] = await chosen.evaluate((span) => { const style = getComputedStyle(span); return [style.color, style.backgroundColor, style.getPropertyValue("print-color-adjust")]; });
+  // Lisible même si le navigateur n'imprime pas les fonds.
+  expect([ink, paper]).toEqual(["rgb(18, 50, 74)", "rgb(255, 255, 255)"]);
+  expect(adjust).toBe("exact");
+  await expect(page.getByText("1971-2000", { exact: true })).toBeHidden();
+  for (const id of ["points-de-vue", "copier", "langue", "onglet-landscape"]) await expect(page.locator(`#${id}`)).toBeHidden();
+  expect(await page.locator("#table-annee").evaluate((box) => [box.scrollHeight - box.clientHeight, box.scrollWidth - box.clientWidth].every((over) => over <= 1))).toBe(true);
+  // Les étiquettes du relief sont posées au pixel : la scène garde sa taille, puis tout est réduit ensemble.
+  const scene = await page.locator("#scene").evaluate((node: HTMLElement) => ({ own: node.offsetWidth, right: node.getBoundingClientRect().right, room: node.parentElement!.offsetHeight - node.getBoundingClientRect().height }));
+  expect(scene.own).toBe(width);
+  expect(scene.right).toBeLessThanOrEqual(718);
+  expect(Math.abs(scene.room)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({ media: "screen" });
+  await page.setViewportSize(DESKTOP);
+  await expect.poll(() => page.locator("#scene").evaluate((node: HTMLElement) => [node.offsetWidth, node.style.transform])).toEqual([width, ""]);
+});
+
+test("M1, dix clics rapides sur un réseau lent : dix pas", async ({ page }) => {
+  await open(page);
+  await page.route(/\/(years|dates)\//, async (route) => { await new Promise((done) => setTimeout(done, 300)); await route.continue(); });
+  for (let i = 0; i < 10; i++) await page.getByRole("button", { name: "Année précédente" }).click();
+  for (let i = 0; i < 10; i++) await page.getByRole("button", { name: "Jour suivant" }).click();
+  await expect(answer(page)).toContainText("Le 25 août 2012");
+  // Au bout de la série, les clics de trop s'arrêtent à la dernière année.
+  await open(page, `?s=${LAY}&y=2024&d=08-15`);
+  const last = Number(await page.locator("#station option:checked").evaluate((option) => /-(\d{4})\)$/.exec(option.textContent!)![1]));
+  await page.goto(`?s=${LAY}&y=${last - 2}&d=08-15`);
+  await ready(page);
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Année suivante" }).click();
+  await expect(answer(page)).toContainText(`Le 15 août ${last}`);
+});
+
+test("M1, changer d'onglet pendant un chargement ne perd pas le jour demandé", async ({ page }) => {
+  await open(page);
+  const end = await hold(page, "**/years/2021**");
+  await page.getByRole("button", { name: "Année précédente" }).click();
+  await page.getByRole("tab", { name: "Paysage" }).click();
+  await end();
+  await expect(answer(page)).toContainText("Le 15 août 2021");
+  await expect(page.getByRole("tab", { name: "Paysage" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("M2, à 360 px, un échec se voit depuis les commandes", async ({ page }) => {
+  await open(page);
+  await page.locator("#tableau-date summary").click();
+  await expect(page.locator("#table-date .here")).toBeVisible();
+  const down = (route: Route) => route.abort();
+  await page.route("**/dates/**", down);
+  const next = page.getByRole("button", { name: "Jour suivant" });
+  await next.scrollIntoViewIfNeeded();
+  await next.click();
+  const retry = state(page).getByRole("button", { name: "Réessayer" });
+  await expect(retry).toBeInViewport({ ratio: 1 });
+  await expect(next).toBeInViewport();
+  await page.unroute("**/dates/**", down);
+  await retry.click();
+  await expect(answer(page)).toContainText("Le 16 août 2022");
+});
+
+test("M4, lien entier vers une station ou une année absente : la page dit ce qui ne convient pas", async ({ page }) => {
+  await open(page, "?s=ZZZZZZZZZZ&y=2020&d=08-15");
+  await expect(state(page)).toContainText("La station ZZZZZZZZZZ n'est pas sur ce site");
+  await expect(state(page)).not.toContainText("incomplet");
+  await expect(answer(page)).toContainText("Le 15 août 2022, le Doubs");
+  await open(page, "?s=K4180010&y=2022&d=08-15");
+  await expect(state(page)).toContainText("K4180010 est un code de site");
+  await expect(answer(page)).toContainText("Le 15 août 2022, le Doubs");
+  for (const code of [DOUBS, LAY]) {
+    await open(page, `?s=${code}&y=1850&d=08-15`);
+    await expect(state(page)).toContainText("Pas de données en 1850. Cette station");
+    await expect(page.locator("#station")).toHaveValue(code);
+  }
+  await open(page, "?s=ZZZ&y=2020&d=08-15");
+  await expect(state(page)).toContainText("Ce lien est incomplet");
+});
