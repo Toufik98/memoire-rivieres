@@ -227,6 +227,14 @@ test("chaque étiquette tient dans son fond, donc la courbe ne la traverse pas",
   }
 });
 
+test("en-tête : les collines gardent leur style quand la rivière change", async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await open(page);
+  await page.getByLabel("Rivière", { exact: true }).selectOption(LAY);
+  await expect(answer(page)).toContainText("le Lay à Saint-Prouant");
+  expect(await page.locator(".ridges path").evaluateAll((all) => all.map((hill) => getComputedStyle(hill).stroke))).toEqual(["none", "none", "none"]);
+});
+
 test("B16, le lien rend la même vue dans une session neuve et signale une révision", async ({ browser, page, baseURL }) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, at(SAONE, 2003, "08-10", "&ref=1971-2000&v=date"));
