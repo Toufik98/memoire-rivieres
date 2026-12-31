@@ -11,6 +11,8 @@ async function open(page: Page, path = ""): Promise<void> {
   await expect(page.locator("#station")).toBeEnabled();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy");
 }
+/** Sans le relief : ces essais ne portent pas sur lui, et une carte émulée le dessine lentement. */
+const flat = (page: Page) => page.route("**/app/landscape3d.js", (route) => route.fulfill({ contentType: "text/javascript", body: "export const mount = async () => null;" }));
 const answer = (page: Page) => page.locator("#phrase");
 const state = (page: Page) => page.locator("#etat");
 const reading = (page: Page) => page.locator("#lecture");
@@ -117,6 +119,7 @@ test("B11, qualité", async ({ page }) => {
 });
 
 test("B12, un jour de plus partout", async ({ page }) => {
+  await flat(page);
   await page.setViewportSize(DESKTOP);
   await open(page);
   await page.locator("#tableau-annee summary").click();
@@ -203,6 +206,7 @@ test("B14, clavier seul à 360 px, tableau égal au CSV", async ({ page }) => {
 });
 
 for (const width of [320, 360, 768, 1024, 1440]) test(`aucun débordement, aucune cible trop petite à ${width} px`, async ({ page }) => {
+  await flat(page); // Avec le relief : à 360 et 1440 px, dans landscape3d.spec.ts.
   for (const path of ["", at(OYAPOCK, 2005, "11-15", "&v=date"), "methode/", "en/"]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(path || "./");
@@ -214,6 +218,7 @@ for (const width of [320, 360, 768, 1024, 1440]) test(`aucun débordement, aucun
 });
 
 test("chaque étiquette tient dans son fond, donc la courbe ne la traverse pas", async ({ page }) => {
+  await flat(page);
   for (const width of [360, 1440]) for (const path of ["", at(LAY, 2009, "09-20"), at(OYAPOCK, 2005, "11-15"), at(DOUBS, 2022, "01-01"), at(DOUBS, 2022, "12-31", "&v=date"), "en/"]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, path);
