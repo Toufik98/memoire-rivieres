@@ -268,6 +268,24 @@ def test_refusals(get, path, params, status, code):
     assert get(f"/stations/{DOUBS}/{path}", status, **params)["detail"]["code"] == code
 
 
+def test_unknown_path(client):
+    """Même forme que les autres refus, dans l'API comme en dehors."""
+    for path in (f"{API}/rien", f"{API}/stations/{DOUBS}/rien", "/rien"):
+        answer = client.get(path)
+        assert answer.status_code == 404
+        assert answer.json() == {"detail": {"code": "unknown_path", "message": "Cette adresse n'existe pas."}}
+
+
+def test_refused_method(client):
+    """Même forme que les autres refus, et l'en-tête Allow reste."""
+    for method, path in (("POST", f"{API}/meta"), ("DELETE", f"{API}/stations/{DOUBS}/years/2022"), ("PUT", "/health")):
+        answer = client.request(method, path)
+        assert answer.status_code == 405
+        assert answer.json() == {"detail": {"code": "method_not_allowed", "message": "Cette adresse accepte seulement GET et HEAD."}}
+        assert answer.headers["allow"] == "GET, HEAD"
+        assert client.head(path).status_code == 200
+
+
 @pytest.mark.parametrize(("code", "status"), [("U251201002", 404), ("u251201001", 422), ("U25120100", 422), ("..", 404),
                                               ("%2e%2e%2fmeta", 404), ("U251201001x", 422)])
 def test_station_codes(client, code, status):

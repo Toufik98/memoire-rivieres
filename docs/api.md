@@ -34,7 +34,9 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
 | HTTP | `code` | En plus |
 | --- | --- | --- |
 | 404 | `unknown_station` | |
+| 404 | `unknown_path` : l'adresse n'existe pas | |
 | 404 | `no_data_in_year`, `no_data_in_period` | `from`, `to` de la station |
+| 405 | `method_not_allowed` : seuls GET et HEAD sont acceptés | en-tête `Allow` |
 | 422 | `site_code` | `stations` : celles du panel sur ce site |
 | 422 | `invalid_date`, `invalid_parameter` | `parameter` |
 | 503 | `no_snapshot` | aucun import réussi |
