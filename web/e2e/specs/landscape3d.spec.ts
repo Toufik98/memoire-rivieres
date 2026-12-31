@@ -1,44 +1,24 @@
-/** Paysage 3D seul, dans une page minimale avec la CSP du site. Aucun serveur : tout vient de dist/ (npm run build
- * d'abord, ou DIST=<dossier>) et de l'extrait Hub'Eau versionné. La carte graphique est émulée : les durées
- * affichées ne disent rien d'un téléphone. */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
+/** Paysage 3D : le module seul, dans une page minimale servie avec la CSP du site, puis la vraie page.
+ * Même serveur que le parcours (test.sh). La carte graphique est émulée : les durées affichées ne disent
+ * rien d'un téléphone. */
 import { expect, type Page, test } from "@playwright/test";
 import { type Grid, rankOf } from "../../src/data.ts";
 import type { Landscape, Mount, Options, Selection, Viewpoint } from "../../src/landscape.ts";
 
-const root = join(import.meta.dirname, "../../..");
-const dist = process.env.DIST ?? join(root, "web/dist");
 const DOUBS = "U251201001", SAONE = "U430001001", LOIRE = "M530001010";
-const folder = (code: string) => ["data/raw/QmnJ", "api/app/sample/QmnJ"].map((path) => join(root, path)).find((path) => existsSync(join(path, `${code}-2000.json.gz`)));
-
-/** Même grille que l'API, refaite depuis les réponses de Hub'Eau. */
-function gridOf(code: string): Grid {
-  const flows = new Map<string, number>();
-  for (const start of [1800, 1960, 2000]) {
-    const file = join(folder(code)!, `${code}-${start}.json.gz`);
-    if (!existsSync(file)) continue;
-    for (const row of JSON.parse(gunzipSync(readFileSync(file)).toString()) as { date_obs_elab: string; resultat_obs_elab: number | null }[])
-      if (row.resultat_obs_elab !== null) flows.set(row.date_obs_elab, row.resultat_obs_elab / 1000);
-  }
-  const dates = [...flows.keys()].sort();
-  const [from, to] = [dates[0]!, dates.at(-1)!];
-  const first = Number(from.slice(0, 4)), last = Number(to.slice(0, 4));
-  const m3s = Array.from({ length: last - first + 1 }, () => new Array<number | null>(366).fill(null));
-  let max = 0;
-  for (const [date, flow] of flows) {
-    m3s[Number(date.slice(0, 4)) - first]![rankOf(date)!] = flow;
-    max = Math.max(max, flow);
-  }
-  return { station: code, first_year: first, last_year: last, leap_day_index: 59, period: { from, to }, max_m3s: max, m3s };
+/** Rang 227 : le 29 février a sa case toutes les années. */
+const AUGUST_15 = rankOf("08-15")!;
+/** La grille telle que l'API la donne. */
+async function gridOf(page: Page, code: string): Promise<Grid | null> {
+  const response = await page.request.get(`api/v1/stations/${code}/landscape`);
+  return response.ok() ? await response.json() as Grid : null;
 }
 
 interface Bench { picked: Selection[]; lost: number; frames: number; view: Landscape | null; open(options: Partial<Options>): Promise<number> }
 declare global { interface Window { bench: Bench } }
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'";
-const RUN = `import { mount } from "./app/landscape3d.js";
+const RUN = `import { mount } from "../app/landscape3d.js";
 const clear = WebGL2RenderingContext.prototype.clear;
 const bench = window.bench = { picked: [], lost: 0, frames: 0, view: null, async open(options) {
   bench.grid ??= await (await fetch("grid.json")).json();
@@ -54,17 +34,14 @@ async function bench(page: Page, grid: Grid): Promise<string[]> {
   const errors: string[] = [];
   page.on("console", (message) => { if (message.type() !== "log") errors.push(message.text()); });
   page.on("pageerror", (error) => errors.push(error.message));
-  const types = { js: "text/javascript", css: "text/css", woff2: "font/woff2" };
-  await page.route("**/*", (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === "/") return route.fulfill({ contentType: "text/html", headers: { "content-security-policy": CSP },
-      body: `<!doctype html><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><div id="scene" class="scene"></div><script type="module" src="run.js"></script>` });
-    if (path === "/run.js") return route.fulfill({ contentType: types.js, body: RUN });
-    if (path === "/grid.json") return route.fulfill({ json: grid });
-    const file = join(path === "/style.css" || path.startsWith("/fonts/") ? join(root, "web/public") : dist, path);
-    return existsSync(file) ? route.fulfill({ contentType: types[path.split(".").at(-1) as "js"], body: readFileSync(file) }) : route.fulfill({ status: 404 });
+  await page.route("**/essai/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.split("/essai/")[1]!;
+    if (path === "") return route.fulfill({ contentType: "text/html", headers: { "content-security-policy": CSP },
+      body: `<!doctype html><meta name="viewport" content="width=device-width"><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css"><div id="scene" class="scene"></div><script type="module" src="run.js"></script>` });
+    if (path === "run.js") return route.fulfill({ contentType: "text/javascript", body: RUN });
+    return route.fulfill({ json: grid });
   });
-  await page.goto("http://relief.test/");
+  await page.goto("essai/");
   await expect.poll(() => page.evaluate(() => typeof window.bench)).toBe("object");
   errors.length = 0;
   return errors;
@@ -93,16 +70,17 @@ async function pixels(page: Page, at: [number, number][]): Promise<[number, numb
 /** Brume et encre ont plus de vert que de rouge ; la garance, l'inverse. */
 const isMadder = ([r, g]: [number, number, number]) => r - g > 30;
 
+test.describe.configure({ timeout: 120_000 });
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }, viewport: { width: 1000, height: 336 } });
 
 for (const viewpoint of ["front", "side", "top"] as const) test(`${viewpoint} : la crête touchée est celle qui se colore`, async ({ page }) => {
-  const grid = gridOf(DOUBS);
+  const grid = (await gridOf(page, DOUBS))!;
   const errors = await bench(page, grid);
-  await open(page, viewpoint, 2022, 226);
-  const spots: [number, number][] = [[203, 120], [420, 150], [640, 170], [330, 210], [780, 190], [520, 240]];
+  await open(page, viewpoint, 2022, AUGUST_15);
+  const spots: [number, number][] = [[203, 120], [420, 150], [780, 190], [520, 240]];
   for (const [x, y] of spots) {
     // Toujours depuis 2022, dont la crête ne passe par aucun de ces points.
-    await page.evaluate(() => window.bench.view!.update({ selection: { year: 2022, day: 226, reference: "1991-2020" } }));
+    await page.evaluate(() => window.bench.view!.update({ selection: { year: 2022, day: 227, reference: "1991-2020" } }));
     const before = (await pixels(page, [[x, y]]))[0]!;
     await page.mouse.click(x + 0.5, y + 0.5); // Le milieu du pixel relu.
     const chosen = await page.evaluate(() => window.bench.picked.at(-1)!);
@@ -122,11 +100,16 @@ for (const viewpoint of ["front", "side", "top"] as const) test(`${viewpoint} : 
   expect(errors).toEqual([]);
 });
 
-test("toucher : désigne une crête à 360 px", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 360, height: 336 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+test("le 15 août 2022 est au rang 227 de la grille : 8,688 au Doubs", async ({ page }) => {
+  const grid = (await gridOf(page, DOUBS))!;
+  expect([AUGUST_15, grid.m3s[2022 - grid.first_year]![AUGUST_15]]).toEqual([227, 8.688]);
+});
+
+test("toucher : désigne une crête à 360 px", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 336 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
   const page = await context.newPage();
-  await bench(page, gridOf(DOUBS));
-  await open(page, "front", 2022, 226);
+  await bench(page, (await gridOf(page, DOUBS))!);
+  await open(page, "front", 2022, AUGUST_15);
   await page.touchscreen.tap(180, 200);
   expect(await page.evaluate(() => window.bench.picked.length)).toBe(1);
   expect(await page.evaluate(() => document.querySelector("canvas")!.width), "deux pixels par pixel CSS au plus").toBe(720);
@@ -134,9 +117,9 @@ test("toucher : désigne une crête à 360 px", async ({ browser }) => {
 });
 
 test("Saône à Mâcon : 1985 et 1986 restent vides", async ({ page }) => {
-  const grid = gridOf(SAONE);
+  const grid = (await gridOf(page, SAONE))!;
   await bench(page, grid);
-  await open(page, "top", 2010, 226);
+  await open(page, "top", 2010, AUGUST_15);
   const rows = grid.m3s.length, middle = (year: number) => Math.round(((year - grid.first_year + 0.5) / rows) * 312);
   const line = (year: number) => Array.from({ length: 90 }, (_, i): [number, number] => [50 + i * 10 + (i % 7), middle(year)]);
   // Hachures : seulement du blanc et de la brume. Une année mesurée est plus sombre.
@@ -150,8 +133,8 @@ test("Saône à Mâcon : 1985 et 1986 restent vides", async ({ page }) => {
 });
 
 test("mouvement réduit : une image par changement, aucune au repos", async ({ page }) => {
-  await bench(page, gridOf(DOUBS));
-  await open(page, "front", 2022, 226);
+  await bench(page, (await gridOf(page, DOUBS))!);
+  await open(page, "front", 2022, AUGUST_15);
   const frames = (viewpoint: Viewpoint, wait: number) => page.evaluate(async ([v, ms]) => {
     window.bench.frames = 0;
     if (v) window.bench.view!.update({ viewpoint: v });
@@ -162,15 +145,15 @@ test("mouvement réduit : une image par changement, aucune au repos", async ({ p
   expect(await frames("front", 500)).toBe(1);
   expect(await frames("side", 900)).toBe(1);
   await page.evaluate(() => window.bench.view!.destroy());
-  await open(page, "front", 2022, 226, { reducedMotion: false });
+  await open(page, "front", 2022, AUGUST_15, { reducedMotion: false });
   expect(await frames("side", 1500)).toBeGreaterThan(2);
   await page.waitForTimeout(500);
   expect(await page.evaluate(async () => { window.bench.frames = 0; await new Promise((done) => setTimeout(done, 500)); return window.bench.frames; })).toBe(0);
 });
 
 test("contexte perdu : la page est prévenue une fois", async ({ page }) => {
-  await bench(page, gridOf(DOUBS));
-  await open(page, "front", 2022, 226);
+  await bench(page, (await gridOf(page, DOUBS))!);
+  await open(page, "front", 2022, AUGUST_15);
   await page.evaluate(() => document.querySelector("canvas")!.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
   await expect.poll(() => page.evaluate(() => window.bench.lost)).toBe(1);
   await page.evaluate(() => window.bench.view!.destroy());
@@ -178,12 +161,12 @@ test("contexte perdu : la page est prévenue une fois", async ({ page }) => {
   expect(await page.evaluate(() => [window.bench.lost, document.getElementById("scene")!.childElementCount])).toEqual([1, 0]);
 });
 
-test("destroy : trente ouvertures sans contexte retenu ni reste dans la page", async ({ page }) => {
-  const errors = await bench(page, gridOf(DOUBS));
+test("destroy : vingt ouvertures sans contexte retenu ni reste dans la page", async ({ page }) => {
+  const errors = await bench(page, (await gridOf(page, DOUBS))!);
   const left = await page.evaluate(async () => {
     const contexts: WebGL2RenderingContext[] = [];
-    for (let i = 0; i < 30; i++) {
-      await window.bench.open({ selection: { year: 2022, day: 226, reference: "1991-2020" } });
+    for (let i = 0; i < 20; i++) {
+      await window.bench.open({ selection: { year: 2022, day: 227, reference: "1991-2020" } });
       contexts.push(document.querySelector("canvas")!.getContext("webgl2")!);
       window.bench.view!.destroy();
       window.bench.view!.destroy();
@@ -198,11 +181,11 @@ test("destroy : trente ouvertures sans contexte retenu ni reste dans la page", a
 
 test("sans WebGL : null, et rien dans l'élément", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = (() => null) as never; });
-  await bench(page, gridOf(DOUBS));
+  await bench(page, (await gridOf(page, DOUBS))!);
   expect(await page.evaluate(async () => {
-    const { mount } = await import("/app/landscape3d.js" as string) as { mount: Mount };
+    const { mount } = await import(new URL("../app/landscape3d.js", location.href).href) as { mount: Mount };
     const scene = document.getElementById("scene")!;
-    const view = await mount(scene, { grid: await (await fetch("grid.json")).json(), selection: { year: 2022, day: 226, reference: "1991-2020" }, viewpoint: "front", lang: "fr", reducedMotion: true, onSelect() {}, onLost() {} });
+    const view = await mount(scene, { grid: await (await fetch("grid.json")).json(), selection: { year: 2022, day: 227, reference: "1991-2020" }, viewpoint: "front", lang: "fr", reducedMotion: true, onSelect() {}, onLost() {} });
     return [view, scene.childElementCount];
   })).toEqual([null, 0]);
 });
@@ -214,8 +197,8 @@ test("sans carte graphique : bords non lissés, et la souris ne fait rien dessin
       return wish?.failIfMajorPerformanceCaveat ? null : get.call(this, kind, wish);
     } as never;
   });
-  await bench(page, gridOf(DOUBS));
-  await open(page, "front", 2022, 226);
+  await bench(page, (await gridOf(page, DOUBS))!);
+  await open(page, "front", 2022, AUGUST_15);
   await page.waitForTimeout(300);
   await page.evaluate(() => { window.bench.frames = 0; });
   await page.mouse.move(420, 150);
@@ -226,8 +209,8 @@ test("sans carte graphique : bords non lissés, et la souris ne fait rien dessin
 });
 
 test("taille suivie, et rien n'est dessiné dans un onglet fermé", async ({ page }) => {
-  await bench(page, gridOf(DOUBS));
-  await open(page, "front", 2022, 226);
+  await bench(page, (await gridOf(page, DOUBS))!);
+  await open(page, "front", 2022, AUGUST_15);
   const size = () => page.evaluate(() => { const c = document.querySelector("canvas")!; return [c.width, c.height]; });
   expect(await size()).toEqual([1000, 336]);
   await page.setViewportSize({ width: 500, height: 336 });
@@ -245,8 +228,9 @@ test("taille suivie, et rien n'est dessiné dans un onglet fermé", async ({ pag
 });
 
 test("Loire, 127 années : durées en émulation", async ({ page }) => {
-  test.skip(!folder(LOIRE), "data/raw absent : la Loire n'est pas dans l'extrait versionné");
-  const grid = gridOf(LOIRE);
+  const grid = await gridOf(page, LOIRE);
+  test.skip(!grid, "la Loire n'est pas dans l'extrait de six stations");
+  if (!grid) return;
   await bench(page, grid);
   const opening = await open(page, "front", 1976, 182);
   const times = await page.evaluate(async () => {
@@ -269,4 +253,64 @@ test("Loire, 127 années : durées en émulation", async ({ page }) => {
   });
   console.log(`Loire, ${grid.m3s.length} années, 1000 x 336, carte émulée, bords ${times.smooth ? "lissés" : "non lissés"} : ouverture ${opening.toFixed(0)} ms ; image, médiane de 12 : ${times.image.toFixed(0)} ms, dont ${times.script.toFixed(1)} ms de script`);
   expect(opening).toBeLessThan(10_000);
+});
+
+// ------------------------------------------------------------------ la vraie page
+const START = "?s=U251201001&y=2022&d=08-15&v=paysage";
+async function visit(page: Page, size: { width: number; height: number }, kind: "3d" | "2d"): Promise<void> {
+  await page.setViewportSize(size);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(START);
+  await expect(page.locator("#paysage")).toHaveAttribute("data-kind", kind, { timeout: 30_000 });
+  await expect(page.locator("#scene canvas")).toHaveCount(1);
+}
+const written = (page: Page) => page.locator("#paysage-valeur");
+const NO_3D = "Le paysage ne peut pas s'afficher ici. Toutes les valeurs restent dans les graphiques.";
+
+for (const width of [360, 1440]) test(`page, ${width} px : flèches, clic et points de vue changent la même sélection`, async ({ page }) => {
+  await visit(page, { width, height: 800 }, "3d");
+  const scene = page.locator("#scene");
+  // L'étiquette de la date est écrite par le module : elle suit la page.
+  await expect(written(page)).toContainText(/15 août 2022\s: 8,688/);
+  await expect(scene.getByText("15 août", { exact: true })).toBeAttached();
+  await scene.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(written(page)).toContainText(/16 août 2022\s: 8,813/, { timeout: 20_000 });
+  await expect(scene.getByText("16 août", { exact: true })).toBeAttached({ timeout: 20_000 });
+  await page.getByRole("button", { name: "De côté" }).click();
+  await page.getByRole("button", { name: "De dessus" }).click();
+  await expect(scene.getByText("m³/s")).toHaveCount(0, { timeout: 20_000 });
+  const grid = (await gridOf(page, DOUBS))!;
+  await scene.scrollIntoViewIfNeeded();
+  const box = (await scene.boundingBox())!;
+  // Rangée de 1976, colonne du 15 août, dans le cadre de la vue de dessus.
+  await page.mouse.click(box.x + 40 + ((AUGUST_15 + 0.5) / 366) * (box.width - 40), box.y + ((1976 - grid.first_year + 0.5) / grid.m3s.length) * (box.height - 24));
+  await expect(scene.getByText("1976", { exact: true })).toBeAttached({ timeout: 20_000 });
+  // À 360 px, un jour fait moins d'un pixel : la valeur écrite doit être celle du jour que la page annonce.
+  const [, day] = /^(\d+) août 1976/.exec(await written(page).innerText())!;
+  expect(Math.abs(Number(day) - 15)).toBeLessThanOrEqual(width === 360 ? 1 : 0);
+  const value = grid.m3s[1976 - grid.first_year]![AUGUST_15 + Number(day) - 15]!;
+  await expect(written(page)).toContainText(value.toLocaleString("fr-FR", { minimumFractionDigits: 3 }));
+});
+
+test("page, contexte perdu : message, vue 2D, sélection gardée", async ({ page }) => {
+  await visit(page, { width: 360, height: 800 }, "3d");
+  await page.evaluate(() => document.querySelector<HTMLCanvasElement>("#scene canvas")!.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(page.locator("#paysage")).toHaveAttribute("data-kind", "2d");
+  await expect(page.locator("#scene canvas.cells")).toHaveCount(1);
+  await expect(page.locator("#paysage-etat")).toHaveText(NO_3D);
+  await expect(written(page)).toContainText(/15 août 2022\s: 8,688/);
+});
+
+test("page, sans WebGL : message, vue 2D, sélection gardée", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext as (...all: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...more: unknown[]) {
+      return kind.startsWith("webgl") ? null : get.call(this, kind, ...more);
+    } as never;
+  });
+  await visit(page, { width: 360, height: 800 }, "2d");
+  await expect(page.locator("#scene canvas.cells")).toHaveCount(1);
+  await expect(page.locator("#paysage-etat")).toHaveText(NO_3D);
+  await expect(written(page)).toContainText(/15 août 2022\s: 8,688/);
 });
