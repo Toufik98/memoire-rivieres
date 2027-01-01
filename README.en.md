@@ -33,8 +33,8 @@ Typefaces: Literata 6.0.3 and Inter 6.0.2, SIL Open Font License 1.1.
 
 ## Refused stations
 
-The import compares each station with the copy in service. It refuses a station that loses more than 30 days in one year, more than 1% of its values, or whose reference period gets worse. That station keeps its previous copy and the others move on. `refused_stations` in `/api/v1/meta` lists it, and the page shows its late-data warning after 14 days.
-If the producer really withdrew those values: `docker compose run --rm memoire-rivieres-job-import python -m app.importer --accept V720001001`, with one or more station codes.
+The import compares each station with the copy in service. It refuses a station that loses more than 30 days in one year, more than 1% of its values, or whose reference period gets worse. That station keeps its previous copy and the others move on. `refused_stations` in `/api/v1/meta` lists it, and its page shows the date of that copy right away.
+If the producer really withdrew those values: `docker compose run --rm memoire-rivieres-job-import python -m app.importer --accept V720001001`, with one or more station codes. A station left with no value at all is never accepted: it keeps its copy until a release removes it from `api/app/panel.json`. Only one import runs at a time: a second one stops at once without changing anything.
 
 ## Restore
 

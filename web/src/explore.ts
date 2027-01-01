@@ -32,7 +32,7 @@ export function card(station: Station, lang: Lang): string {
   const rows = [
     [fr ? "Mesures" : "Readings", fr ? `${first} à ${last}, ${station.complete_years} années complètes` : `${first} to ${last}, ${station.complete_years} complete years`],
     [fr ? "Plus long trou" : "Longest gap", gap(station, lang)],
-    [fr ? "Mois le plus bas" : "Lowest month", monthName(station.low_month - 1, lang)],
+    [fr ? "Mois le plus bas" : "Lowest month", station.low_month ? monthName(station.low_month - 1, lang) : fr ? "inconnu de 1991 à 2020" : "unknown for 1991-2020"],
     [fr ? "Bassin" : "Catchment", `${number(station.basin_km2, lang)}\u00a0km²`],
     [fr ? "Influence humaine" : "Human influence", influence(station, lang)],
   ];

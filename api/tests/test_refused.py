@@ -123,9 +123,10 @@ def test_emptied_station_is_refused(served, producer, capsys, name):
     assert revised() == 0.777
     meta = read("/meta")
     assert meta["refused_stations"] == [{"code": LAY, "checked_at": "2026-12-31T11:00:00Z"}]
-    assert meta["checked_at"] == "2026-12-31T11:00:00Z"
+    assert meta["checked_at"] == "2027-01-07T11:00:00Z"
     journal = capsys.readouterr().err
-    assert journal.count("\n") == 1 and f"{LAY} refusée" in journal and "2026-12-31" in journal and f"--accept {LAY}" in journal
+    assert journal.count("\n") == 1 and f"{LAY} refusée" in journal and "2026-12-31" in journal
+    assert ("panel" if name == "la station" else f"--accept {LAY}") in journal
 
 
 def test_usual_changes_are_accepted(served, producer, capsys):
@@ -150,11 +151,14 @@ def test_refusal_lasts_until_the_producer_is_back(served, producer):
     assert read("/meta")["refused_stations"] == [] and read("/meta")["checked_at"] == "2027-01-21T11:00:00Z"
 
 
-def test_refused_station_makes_the_page_late(served, producer, monkeypatch):
+def test_refused_station_does_not_make_the_others_late(served, producer, monkeypatch):
+    """Le retard compte depuis le dernier import réussi ; la station refusée garde sa propre date."""
     revise(producer, LAY, EMPTIED["la station"][0])
     importer.publish(served, WEEK)
-    assert read("/meta")["stale"] is False
-    monkeypatch.setattr(features, "now", lambda: NOW + timedelta(days=14, seconds=1))
+    monkeypatch.setattr(features, "now", lambda: WEEK + timedelta(days=14))
+    assert read("/meta")["stale"] is False and read("/meta")["refused_stations"][0]["checked_at"] == "2026-12-31T11:00:00Z"
+    assert TestClient(app).get("/health").json()["data"]["extracted_at"] == read("/meta")["checked_at"].replace("Z", "+00:00")
+    monkeypatch.setattr(features, "now", lambda: WEEK + timedelta(days=14, seconds=1))
     assert read("/meta")["stale"] is True and TestClient(app).get("/health").json()["data"]["stale"] is True
 
 
@@ -201,10 +205,31 @@ def test_accept_takes_several_known_stations(served, producer, monkeypatch):
     assert read("/meta")["refused_stations"] == []
 
 
+@pytest.mark.parametrize("accepted", [[], ["--accept", LAY]], ids=["import", "accept"])
+def test_station_without_any_value_keeps_its_copy(served, producer, monkeypatch, capsys, accepted):
+    """Rien à publier pour elle, même acceptée : elle ne bloque pas les autres, et le journal dit comment en sortir."""
+    before = files(served, LAY)
+    revise(producer, LAY, EMPTIED["la station"][0])
+    run(monkeypatch, *accepted)
+    assert files(served, LAY) == before and revised() == 0.777
+    assert [s["code"] for s in read("/meta")["refused_stations"]] == [LAY]
+    assert "panel" in capsys.readouterr().err
+
+
+def test_station_without_its_reference_can_be_accepted(served, producer, monkeypatch):
+    """Il ne reste que 2021 à 2026 : pas de mois le plus bas, et l'import passe."""
+    revise(producer, LAY, lambda day: day < "2021")
+    run(monkeypatch, "--accept", LAY)
+    found = {s["code"]: s for s in read("/stations")}
+    assert read("/meta")["refused_stations"] == [] and found[LAY]["low_month"] is None
+    assert sum(read("/meta")["findings"]["low_months"].values()) == 1
+    assert read(f"/stations/{LAY}/years/2022")["reference"]["status"] == "disabled"
+
+
 def test_accepting_does_not_lift_the_other_checks(served, producer, monkeypatch):
     before = (served / "current").resolve()
-    revise(producer, LAY, EMPTIED["la station"][0])
-    with pytest.raises(ValueError, match="aucune valeur"):
+    revise(producer, LAY, lambda day: day == "2022-08-15", -1.0)
+    with pytest.raises(ValueError, match="débit inattendu"):
         run(monkeypatch, "--accept", LAY)
     assert (served / "current").resolve() == before
 

@@ -48,7 +48,7 @@ export interface Station {
   period: Period;
   complete_years: number;
   longest_gap: (Period & { days: number }) | null;
-  low_month: number;
+  low_month: number | null;
   default_reference: Reference;
   references: Record<Reference, { status: ReferenceState["status"]; min_percent: number }>;
 }

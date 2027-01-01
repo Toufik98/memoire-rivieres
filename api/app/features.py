@@ -234,7 +234,7 @@ class RefusedStation(Model):
 
 class Meta(Model):
     snapshot: str
-    checked_at: Annotated[datetime, Field(description="Dernière vérification réussie de toutes les stations auprès du producteur")]
+    checked_at: Annotated[datetime, Field(description="Dernier import réussi, même si des stations y ont été refusées : chacune a sa date dans refused_stations")]
     stale: Annotated[bool, Field(description="Vrai après 14 jours sans vérification réussie")]
     sample: Annotated[bool, Field(description="Vrai si l'application sert l'extrait de test")]
     period: Period

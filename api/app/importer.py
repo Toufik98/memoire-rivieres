@@ -307,7 +307,8 @@ def findings(stations: list[dict], totals: dict[int, list[int]]) -> dict:
     """Constats recalculés à chaque import, pour ne jamais contredire les graphiques."""
     excluded = [station for station in stations if station["references"]["1991-2020"]["status"] == "disabled"]
     lowest = sorted(totals, key=lambda year: -totals[year][1] / totals[year][0])[:4]
-    months = [station["low_month"] for station in stations]
+    # Une station sans valeur de 1991 à 2020 n'a pas de mois le plus bas.
+    months = [station["low_month"] for station in stations if station["low_month"]]
     change = []
     for station in stations:
         old, new = (station["references"][ref]["june_to_september_median_m3s"] for ref in ("1971-2000", "1991-2020"))
@@ -345,11 +346,13 @@ def write(folder: Path, previous: Path, now: datetime, accepted: Collection[str]
         code, checked = station["code_station"], source.checked_at
         slices, rows, received = gather(station, source.read)
         file, before = prepare(rows, checked), source.in_service(code)
-        lost = losses(before, rows, file) if before and code not in accepted else []
+        # Sans aucune valeur, il n'y a rien à publier : la copie reste, même avec --accept.
+        lost = losses(before, rows, file) if before and (code not in accepted or file is None) else []
         if lost:
             checked = datetime.fromisoformat(verified.get(code, source.before["checked_at"]))
+            advice = f"--accept {code}" if file else "retirer la station du panel"
             print(f"{code} refusée ({' ; '.join(lost)}) : sa copie vérifiée le {checked:%Y-%m-%d} reste en service. "
-                  f"Si le producteur a vraiment changé : --accept {code}", file=sys.stderr)
+                  f"Si le producteur a vraiment changé : {advice}", file=sys.stderr)
             refused.append(code)
             slices, rows, received = gather(station, source.kept)
             file = prepare(rows, checked)
@@ -380,8 +383,8 @@ def write(folder: Path, previous: Path, now: datetime, accepted: Collection[str]
     if not source.sample and not source.before and values < MIN_VALUES:
         raise ValueError(f"source incomplète : {values} valeurs")
     save("stations.json", dump(stations))
-    # La date la plus ancienne : une station refusée finit par se voir sur la page, comme un import en retard.
-    meta = {"checked_at": min(station_checked_at.values()), "sample": source.sample, "source": source.url,
+    # Date de cet import. Une station refusée garde la sienne dans station_checked_at, et la page la donne.
+    meta = {"checked_at": source.checked_at.astimezone(UTC).isoformat(timespec="seconds"), "sample": source.sample, "source": source.url,
             "period": {"from": min(s["period"]["from"] for s in stations), "to": max(s["period"]["to"] for s in stations)},
             "stations": len(stations), **counts, "findings": findings(stations, totals),
             "station_checked_at": station_checked_at, "refused": refused, "sources": sources, "files": files}
@@ -396,22 +399,27 @@ def dump(value) -> bytes:
 # ------------------------------------------------------------------ publication
 @contextmanager
 def exclusive(data: Path) -> Iterator[None]:
-    """Un seul import ou retour en arrière à la fois ; le suivant attend."""
+    """Un seul import ou retour en arrière à la fois ; le suivant s'arrête aussitôt. Le fichier est dans le volume, donc commun à tous
+    les conteneurs ; le verrou appartient au programme, et disparaît avec lui même s'il est tué."""
     with open(data / ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Un autre import ou retour en arrière est déjà en cours : rien n'a changé. À relancer quand il sera fini.") from None
         yield
 
 
 def publish(data: Path, now: datetime, accepted: Collection[str] = ()) -> dict:
-    """Sur le poste : même bascule que run-jobs, qui s'en charge lui-même sur le serveur."""
+    """Commande lancée à la main : même bascule que run-jobs. Il efface les dossiers .partial avant chaque tâche :
+    ceux d'ici ont un autre nom, pour qu'aucun n'efface ceux de l'autre."""
     with exclusive(data):
         name = f"{datetime.now(UTC):%Y%m%dT%H%M%S%f}Z"
-        for left in data.glob("*.partial"):
+        for left in data.glob("*.local"):
             shutil.rmtree(left)
-        partial = data / f"{name}.partial"
+        partial = data / f"{name}.local"
         partial.mkdir()
         try:
-            meta = write(partial, data / "current", now, accepted)
+            meta = write(partial, (data / "current").resolve(), now, accepted)
         except BaseException:
             shutil.rmtree(partial)
             raise
@@ -425,7 +433,7 @@ def publish(data: Path, now: datetime, accepted: Collection[str] = ()) -> dict:
 
 def activate(data: Path, name: str) -> None:
     """Remplace le lien current d'un seul coup."""
-    following = data / ".next"
+    following = data / ".next.local"  # run-jobs a le sien, .next
     following.unlink(missing_ok=True)
     following.symlink_to(name)
     following.replace(data / "current")
@@ -456,7 +464,11 @@ def main() -> None:
     if sys.argv[1:] and (not accepted or set(accepted) - {station["code_station"] for station in PANEL}):
         raise SystemExit("Usage : --accept suivi d'un ou plusieurs codes de stations du panel, ou --restore [nom]")
     target = os.environ.get("SNAPSHOT")
-    meta = write(Path(target), data / "current", now, accepted) if target else publish(data, now, accepted)
+    if target:  # run-jobs fournit le dossier et bascule lui-même
+        with exclusive(data):
+            meta = write(Path(target), (data / "current").resolve(), now, accepted)
+    else:
+        meta = publish(data, now, accepted)
     read = sum(source["fetched_at"] == now.isoformat(timespec="seconds") for source in meta["sources"].values())
     print(json.dumps({key: meta[key] for key in ("stations", "rows", "keys", "empty_rows", "unknown_codes", "checked_at", "refused")} | {
         "slices_read": read, "seconds": round(time.monotonic() - started, 1),

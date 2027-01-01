@@ -1,7 +1,6 @@
 """Import : contrat de Hub'Eau, répétition, reprise, source abîmée, bascule et retour en arrière. B15."""
 import json
 import shutil
-from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 
@@ -56,7 +55,7 @@ def test_b15_twice(served, producer):
     assert meta(served)["rows"] == meta(served)["keys"] == 21549 and meta(served)["checked_at"] == "2026-12-31T12:00:00+00:00"
     assert producer.full_reads() == 1 and [q["date_debut_prod"] for q in producer.requests if "date_debut_prod" in q] == ["2026-12-31"] * 2
     importer.publish(served, NOW + timedelta(days=14))
-    assert len(list(served.glob("[0-9]*Z"))) == 2 and not list(served.glob("*.partial"))
+    assert len(list(served.glob("[0-9]*Z"))) == 2 and not list(served.glob("*.local"))
 
 
 def test_republished_slice_is_read_again(served, producer):
@@ -105,7 +104,7 @@ def test_outage_keeps_the_snapshot(served, producer, failure):
     with pytest.raises(OSError):
         importer.publish(served, NOW)
     assert len(producer.requests) == (1 if failure < 500 else 3)
-    assert (served / "current").resolve() == before and content(before) == files and not list(served.glob("*.partial"))
+    assert (served / "current").resolve() == before and content(before) == files and not list(served.glob("*.local"))
     assert TestClient(app).get(f"{API}/stations/{LAY}/years/2022").status_code == 200
 
 
@@ -119,10 +118,10 @@ def test_b15_interrupted(served, producer, monkeypatch):
         patch.setattr(importer, "landscape", interrupted)
         with pytest.raises(KeyboardInterrupt):
             importer.publish(served, NOW)
-    assert (served / "current").resolve() == before and not list(served.glob("*.partial"))
-    (served / "20270101T000000Z.partial").mkdir()  # laissé par une coupure de courant
+    assert (served / "current").resolve() == before and not list(served.glob("*.local"))
+    (served / "20270101T000000Z.local").mkdir()  # laissé par une coupure de courant
     importer.publish(served, NOW)
-    assert (served / "current").resolve() != before and not list(served.glob("*.partial"))
+    assert (served / "current").resolve() != before and not list(served.glob("*.local"))
 
 
 def change(**values):
@@ -163,7 +162,7 @@ def test_bad_source_keeps_the_snapshot(served, producer, edit):
     producer.edit = edit
     with pytest.raises(ValueError):
         importer.publish(served, NOW)
-    assert (served / "current").resolve() == before and not list(served.glob("*.partial"))
+    assert (served / "current").resolve() == before and not list(served.glob("*.local"))
 
 
 def test_shrinking_station_is_refused(served, producer):
@@ -198,12 +197,6 @@ def test_other_source_is_not_reused(served, producer, monkeypatch):
     monkeypatch.setenv("SOURCE_URL", producer.url)
     importer.publish(served, NOW)
     assert producer.full_reads() == 3 and meta(served)["sample"] is False
-
-
-def test_two_imports_wait_for_each_other(served):
-    with ThreadPoolExecutor() as pool:
-        assert [m["rows"] for m in pool.map(importer.publish, [served] * 2, [NOW] * 2)] == [21549] * 2
-    assert len(list(served.glob("[0-9]*Z"))) == 2 and meta(served)["rows"] == 21549
 
 
 def test_server_mode_writes_only_in_its_folder(served, monkeypatch):
