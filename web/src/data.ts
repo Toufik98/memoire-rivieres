@@ -54,9 +54,12 @@ export interface Station {
 }
 
 export interface Meta {
+  /** Dernier import réussi, même si une station a été refusée. */
   checked_at: string;
   stale: boolean;
   sample: boolean;
+  /** Stations dont la copie précédente reste servie, avec la date de cette copie. Absent avant la 1.0.3. */
+  refused_stations?: { code: string; checked_at: string }[];
   stations: number;
   findings: {
     lowest_summers: { reference: Reference; from_year: number; to_year: number; stations: number; excluded: { code: string; name: string; reason: string }[]; years: { year: number; percent: number }[] };

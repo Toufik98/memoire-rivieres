@@ -2,7 +2,7 @@ import { dateCut, NARROW, profile, type ScaleKind, snapDay, windowStart } from "
 import { type DateCut, exists, type Grid, type Lang, LEAP_DAY, type Meta, monthDay, neighbour, rankOf, type Reference, type Station, type Year } from "./data.ts";
 import type { Landscape, Mount, Selection, Viewpoint } from "./landscape.ts";
 import { decode, encode, type Tab } from "./link.ts";
-import { cubic, dayName, longDate, periodYears, shortName, TEXT } from "./text.ts";
+import { cubic, dayName, freshness, longDate, periodYears, shortName, TEXT } from "./text.ts";
 import * as explore from "./explore.ts";
 import * as view from "./view.ts";
 
@@ -131,12 +131,13 @@ function render(announce = false): void {
     tab.setAttribute("aria-selected", String(on));
     tab.tabIndex = on ? 0 : -1;
   }
-  $("fraicheur").textContent = [meta?.stale ? t.stale(longDate(meta.checked_at, lang)) : "", meta?.sample ? t.sample : ""].filter(Boolean).join(" ");
+  const fresh = meta && freshness(meta, state.station, lang);
+  $("fraicheur").textContent = fresh?.note ?? "";
   $("etat").innerHTML = notice;
   const known = station();
   if (known) $("fiche").innerHTML = explore.card(known, lang);
   else if (!day) $("fiche").replaceChildren();
-  if (meta) $("extrait").textContent = longDate(meta.checked_at, lang);
+  if (fresh) $("extrait").textContent = fresh.date;
   $<HTMLAnchorElement>("csv").href = new URL(`stations/${state.station}/export.csv`, API).href;
   const query = encode({ ...state, revision: null }, date);
   // Un lien pas encore lu garde son adresse, empreinte comprise : la recharger redemande la même chose.
