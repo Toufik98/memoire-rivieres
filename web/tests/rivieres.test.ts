@@ -106,6 +106,11 @@ test("constats : étés dans l'ordre des dates, toujours avec leur référence",
   assert.match(html, /25 stations/);
   assert.match(html, /L'Oyapock n'est pas compté : il n'a que 84 % des jours de 1991-2020/);
   assert.match(html, /11 stations en août 13 stations en septembre 2 stations en novembre, les deux de Guyane/);
+  assert.doesNotMatch(html, /non plus/);
+  const { lowest_summers } = source.meta.findings;
+  const more = { ...source.meta, findings: { ...source.meta.findings, lowest_summers: { ...lowest_summers, excluded: [...lowest_summers.excluded, { code: "N300161010", name: "Le Lay à Mareuil - Pont", reason: "reference_disabled" }] } } };
+  assert.match(text(findings(more, "fr")), /Sans assez de mesures de 1991 à 2020, non plus : Le Lay à Mareuil\./);
+  assert.match(text(findings(more, "en")), /Also left out, without enough readings in 1991-2020: Le Lay à Mareuil\./);
 });
 
 test("méthode : tous les critères du choix des stations, et la vraie raison de l'absence de la Seine", () => {

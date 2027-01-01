@@ -139,7 +139,11 @@ class Source:
     def panel(self) -> list[dict]:
         return [s for s in PANEL if any(SAMPLE.glob(f"QmnJ/{s['code_station']}-*"))] if self.sample else PANEL
 
-    def read(self, code: str, begin: str, end: str) -> tuple[bytes, dict]:
+    def read_all(self, code: str, begin: str, end: str) -> tuple[bytes, dict]:
+        """Comme read, sans rien reprendre de l'instantané : des lignes effacées ne changent aucune date de publication."""
+        return self.read(code, begin, end, entire=True)
+
+    def read(self, code: str, begin: str, end: str, entire: bool = False) -> tuple[bytes, dict]:
         name = f"{code}-{begin[:4]}"
         if self.folder:
             raw = (self.folder / f"QmnJ/{name}.json.gz").read_bytes()
@@ -147,7 +151,7 @@ class Source:
             if entry and entry["sha256"] != digest(raw):
                 raise ValueError(f"{name} : fichier différent de son empreinte")
             return raw, {"fetched_at": entry.get("extrait_le", self.now.isoformat(timespec="seconds")), "sha256": digest(raw)}
-        kept, known = self.previous / f"sources/{name}.json.gz", self.known.get(name)
+        kept, known = self.previous / f"sources/{name}.json.gz", None if entire else self.known.get(name)
         if known and not (kept.exists() and digest(kept.read_bytes()) == known["sha256"]
                           and self.now - datetime.fromisoformat(known["fetched_at"]) < FULL_READ):
             known = None
@@ -344,10 +348,17 @@ def write(folder: Path, previous: Path, now: datetime, accepted: Collection[str]
 
     for station in source.panel():
         code, checked = station["code_station"], source.checked_at
-        slices, rows, received = gather(station, source.read)
-        file, before = prepare(rows, checked), source.in_service(code)
+        before = source.in_service(code)
+        # Une perte, ou une station acceptée à la main, se juge sur la série entière, pas sur la seule tranche récente.
+        for read in (source.read_all,) if code in accepted else (source.read, source.read_all):
+            slices, rows, received = gather(station, read)
+            file = prepare(rows, checked)
+            lost = losses(before, rows, file) if before else []
+            if not lost:
+                break
         # Sans aucune valeur, il n'y a rien à publier : la copie reste, même avec --accept.
-        lost = losses(before, rows, file) if before and (code not in accepted or file is None) else []
+        if code in accepted and file:
+            lost = []
         if lost:
             checked = datetime.fromisoformat(verified.get(code, source.before["checked_at"]))
             advice = f"--accept {code}" if file else "retirer la station du panel"

@@ -216,6 +216,17 @@ def test_station_without_any_value_keeps_its_copy(served, producer, monkeypatch,
     assert "panel" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("accepted", [[], ["--accept", LAY]], ids=["import", "accept"])
+def test_station_whose_rows_are_all_deleted(served, producer, monkeypatch, capsys, accepted):
+    """Lignes effacées : aucune date de publication ne change. Les vieilles tranches en service ne comptent pas comme reçues."""
+    before = files(served, LAY)
+    producer.rows[LAY] = []
+    run(monkeypatch, *accepted)
+    assert files(served, LAY) == before and [s["code"] for s in read("/meta")["refused_stations"]] == [LAY]
+    journal = capsys.readouterr().err
+    assert "panel" in journal and "--accept" not in journal
+
+
 def test_station_without_its_reference_can_be_accepted(served, producer, monkeypatch):
     """Il ne reste que 2021 à 2026 : pas de mois le plus bas, et l'import passe."""
     revise(producer, LAY, lambda day: day < "2021")

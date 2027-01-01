@@ -77,7 +77,7 @@ Hub'Eau, base PHyC, Licence ouverte : [API Hydrométrie](https://hubeau.eaufranc
 - 26 stations choisies, anciennes et encore ouvertes : elles ne représentent pas toutes les rivières de France. La Seine n'y est pas.
 - Un débit sous le 10e centile est bas pour la date, rien de plus.
 - L'année en cours et les jours non validés peuvent être révisés.
-- Une station qui perd trop de valeurs garde sa copie précédente, même si le producteur les a retirées volontairement : voir [Une station refusée](#une-station-refusée). Une perte plus lente, moins de 30 jours à chaque import, n'est pas vue.
+- Une station qui perd trop de valeurs garde sa copie précédente, même si le producteur les a retirées volontairement : voir [Une station refusée](#une-station-refusée). Une perte plus lente, moins de 30 jours à chaque import, n'est pas vue. Des lignes anciennes effacées sans toucher aux années récentes ne se voient qu'à la relecture complète, une fois par an.
 
 Polices servies par le site : Literata 6.0.3 et Inter 6.0.2, licence SIL Open Font 1.1 (`web/public/fonts/`).
 
