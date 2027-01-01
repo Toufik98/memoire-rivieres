@@ -1,5 +1,5 @@
 /** Textes et formats de l'interface, en français et en anglais. */
-import { type Day, type Lang, MONTHS, type Period, type Reference, type Run } from "./data.ts";
+import { type Day, type Lang, type Meta, MONTHS, type Period, type Reference, type Run } from "./data.ts";
 
 const LOCALE = { fr: "fr-FR", en: "en-GB" } as const;
 const NBSP = "\u00a0";
@@ -74,7 +74,8 @@ const FR = {
   unreadDate: (station: string, date: string) => `${station}, ${date}\u00a0: graphique non chargé.`,
   unread: (station: string, date: string) => `${station}, ${date}\u00a0: débit non chargé.`,
   noDate: (station: string, date: string) => `${station}, ${date}\u00a0: cette date n'existe pas.`,
-  stale: (date: string) => `Dernière vérification réussie le ${date}`,
+  stale: (date: string) => `Dernière vérification réussie le ${date}.`,
+  behind: (date: string) => `Données extraites le ${date}. Depuis, le producteur a publié une série incomplète pour cette station.`,
   sample: "Extrait de test : six stations.",
   revised: "Données révisées depuis la création de ce lien.",
   broken: "Ce lien est incomplet : voici le cas de départ.",
@@ -126,7 +127,8 @@ const EN: typeof FR = {
   unreadDate: (station, date) => `${station}, ${date}: chart not loaded.`,
   unread: (station, date) => `${station}, ${date}: flow not loaded.`,
   noDate: (station, date) => `${station}, ${date}: this date does not exist.`,
-  stale: (date) => `Last successful check on ${date}`,
+  stale: (date) => `Last successful check on ${date}.`,
+  behind: (date) => `Data extracted on ${date}. Since then, the producer has published an incomplete series for this station.`,
   sample: "Test extract: six stations.",
   revised: "Data revised since this link was created.",
   broken: "This link is incomplete, so here is the starting case.",
@@ -137,6 +139,15 @@ const EN: typeof FR = {
   table: { date: "Date", year: "Year", flow: "Flow (m³/s)", p10: "10th percentile", median: "Median", p90: "90th percentile", class: "Class", quality: "Reading" },
 };
 export const TEXT = { fr: FR, en: EN };
+
+/** Date d'extraction de la station affichée, et ce qu'il faut en dire sous la phrase. */
+export function freshness(meta: Meta, code: string, lang: Lang): { date: string; note: string } {
+  const t = TEXT[lang];
+  const last = longDate(meta.checked_at, lang);
+  const refused = meta.refused_stations?.find((s) => s.code === code);
+  const date = refused ? longDate(refused.checked_at, lang) : last;
+  return { date, note: [meta.stale && t.stale(last), refused && t.behind(date), meta.sample && t.sample].filter(Boolean).join(" ") };
+}
 
 /** La réponse, en une phrase. « bas » veut dire bas pour la date, jamais plus. */
 export function sentence(name: string, day: Day, reference: Reference, lang: Lang): string {
