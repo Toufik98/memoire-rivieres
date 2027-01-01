@@ -39,10 +39,10 @@ grep -q '"stale":false' <<<"$two"
 cmp <(get $profile) web/reference/doubs-2022.json
 if [ -n "${E2E:-}" ]; then (cd web && npm run build && npx playwright test); fi
 get $profile | grep '"date":"2022-08-15","m3s":8.688,"p10":11.9964,"median":22.4295,"p90":98.3732,"class":"below_p10"' >/dev/null
-# Un import tué en pleine écriture laisse un dossier .partial et ne change rien à ce qui est servi.
+# Un import tué en pleine écriture laisse un dossier .local et ne change rien à ce qui est servi.
 job sh -c 'python -m app.importer &
-  until ls /data/*.partial/stations/*.json 2>/dev/null; do kill -0 $! || exit 1; sleep 0.05; done
-  kill -9 $! && ls -d /data/*.partial'
+  until ls /data/*.local/stations/*.json 2>/dev/null; do kill -0 $! || exit 1; sleep 0.05; done
+  kill -9 $! && ls -d /data/*.local'
 [ "$(get /health)" = "$two" ]
 # Retour à l'instantané précédent, visible dans /health.
 job python -m app.importer --restore
