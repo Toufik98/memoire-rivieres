@@ -68,10 +68,12 @@ Préfixe public : `/projects/memoire-rivieres`. Schéma complet : `/api/openapi.
    {"year":2003,"station_days":3050,"below_p10":951,"percent":31.2},{"year":2022,"station_days":3042,"below_p10":1519,"percent":49.9}]},
   "low_months":{"8":11,"9":13,"11":2},
   "reference_change":{"stations":24,"lower":21,"median_percent":-11.8,"min_percent":-31.6,"max_percent":7.1}},
+ "refused_stations":[],
  "attribution":"Hub'Eau, base PHyC, Licence ouverte","source":"https://hubeau.eaufrance.fr/page/api-hydrometrie"}
 ```
 
-- `checked_at` : date à afficher (« Extrait le », « Dernière vérification réussie le »).
+- `checked_at` : date à afficher (« Extrait le », « Dernière vérification réussie le »). C'est celle du dernier import réussi, même si une station y a été refusée : elle a alors sa propre date, ci-dessous.
+- `refused_stations` : stations dont la dernière réponse avait trop perdu, `{"code","checked_at"}`. Leur copie vérifiée à cette date reste servie : c'est cette date qu'il faut afficher pour elles. Vide le plus souvent.
 - `sample` : vrai si l'extrait de test est en service. L'interface doit alors le dire.
 - `findings` est recalculé à chaque import. `lowest_summers.years` est trié par date, exprès : ne pas en faire un classement, et toujours écrire « par rapport à 1991-2020 ». `stations` est le dénominateur à afficher, `excluded` les stations écartées et leur raison : ici 25 stations, sans l'Oyapock, dont la référence 1991-2020 est désactivée.
 

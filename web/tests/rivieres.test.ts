@@ -6,7 +6,7 @@ import { dateCut, profile, scale, snapDay } from "../src/chart.ts";
 import { type DateCut, exists, monthDay, neighbour, rankOf, type Year } from "../src/data.ts";
 import { findings } from "../src/explore.ts";
 import { decode, encode } from "../src/link.ts";
-import { flow } from "../src/text.ts";
+import { flow, freshness } from "../src/text.ts";
 import * as view from "../src/view.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../reference/${name}.json`, import.meta.url), "utf8"));
@@ -106,6 +106,11 @@ test("constats : étés dans l'ordre des dates, toujours avec leur référence",
   assert.match(html, /25 stations/);
   assert.match(html, /L'Oyapock n'est pas compté : il n'a que 84 % des jours de 1991-2020/);
   assert.match(html, /11 stations en août 13 stations en septembre 2 stations en novembre, les deux de Guyane/);
+  assert.doesNotMatch(html, /non plus/);
+  const { lowest_summers } = source.meta.findings;
+  const more = { ...source.meta, findings: { ...source.meta.findings, lowest_summers: { ...lowest_summers, excluded: [...lowest_summers.excluded, { code: "N300161010", name: "Le Lay à Mareuil - Pont", reason: "reference_disabled" }] } } };
+  assert.match(text(findings(more, "fr")), /Sans assez de mesures de 1991 à 2020, non plus : Le Lay à Mareuil\./);
+  assert.match(text(findings(more, "en")), /Also left out, without enough readings in 1991-2020: Le Lay à Mareuil\./);
 });
 
 test("méthode : tous les critères du choix des stations, et la vraie raison de l'absence de la Seine", () => {
@@ -117,6 +122,26 @@ test("méthode : tous les critères du choix des stations, et la vraie raison de
   // Les stations citées sont bien dans le panel, et la Seine n'y est pas.
   for (const code of ["F439000101", "H774202001"]) assert.ok(source.stations.some((s) => s.code === code), code);
   assert.ok(!source.stations.some((s) => s.name.startsWith("La Seine")));
+});
+
+test("station en retard : elle seule garde sa date, et elle le dit", () => {
+  const [lay, moselle] = ["N300161010", "A443064001"];
+  const meta = { ...source.meta, checked_at: "2027-01-15T11:00:00Z", stale: false, sample: false, refused_stations: [{ code: lay, checked_at: "2027-01-01T11:00:00Z" }] };
+  assert.deepEqual(freshness(meta, moselle, "fr"), { date: "15 janvier 2027", note: "" });
+  assert.deepEqual(freshness(meta, lay, "fr"), { date: "1er janvier 2027", note: "Données extraites le 1er janvier 2027. Depuis, le producteur a publié une série incomplète pour cette station." });
+  assert.deepEqual(freshness(meta, lay, "en"), { date: "1 January 2027", note: "Data extracted on 1 January 2027. Since then, the producer has published an incomplete series for this station." });
+  // Arrêt des imports : toutes les stations le disent, et la station en retard garde en plus sa propre date.
+  const stopped = { ...meta, stale: true };
+  assert.deepEqual(freshness(stopped, moselle, "fr"), { date: "15 janvier 2027", note: "Dernière vérification réussie le 15 janvier 2027." });
+  assert.match(freshness(stopped, lay, "fr").note, /^Dernière vérification réussie le 15 janvier 2027\. Données extraites le 1er janvier 2027\. /);
+  // API 1.0.2, sans la liste.
+  const { refused_stations: _, ...old } = meta;
+  assert.deepEqual(freshness(old, lay, "fr"), { date: "15 janvier 2027", note: "" });
+});
+
+test("méthode : la règle d'une station en retard, en français et en anglais", () => {
+  assert.match(text(method(source, "fr")), /Si la nouvelle série d'une station a perdu trop de valeurs, nous gardons sa copie précédente et sa page en donne la date\. Les autres stations restent à jour\./);
+  assert.match(text(method(source, "en")), /If a station's new series has lost too many values, we keep its previous copy and its page gives the date of that copy\. The other stations stay up to date\./);
 });
 
 test("B10, vocabulaire de toutes les pages", () => {

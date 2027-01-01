@@ -75,7 +75,7 @@ def settings(monkeypatch, producer: Producer) -> None:
     """Panel réduit aux stations du faux producteur, sans attente entre les appels."""
     monkeypatch.setattr(importer, "PANEL", [station for station in importer.PANEL if station["code_station"] in producer.original])
     monkeypatch.setenv("SOURCE_URL", producer.url)
-    monkeypatch.setattr(importer, "MIN_ROWS", 20_000)
+    monkeypatch.setattr(importer, "MIN_VALUES", 20_000)
     monkeypatch.setattr(importer, "PAUSE", 0)
     monkeypatch.setattr(importer, "RETRY_AFTER", (0, 0))
 

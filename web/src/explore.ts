@@ -32,7 +32,7 @@ export function card(station: Station, lang: Lang): string {
   const rows = [
     [fr ? "Mesures" : "Readings", fr ? `${first} à ${last}, ${station.complete_years} années complètes` : `${first} to ${last}, ${station.complete_years} complete years`],
     [fr ? "Plus long trou" : "Longest gap", gap(station, lang)],
-    [fr ? "Mois le plus bas" : "Lowest month", monthName(station.low_month - 1, lang)],
+    [fr ? "Mois le plus bas" : "Lowest month", station.low_month ? monthName(station.low_month - 1, lang) : fr ? "inconnu de 1991 à 2020" : "unknown for 1991-2020"],
     [fr ? "Bassin" : "Catchment", `${number(station.basin_km2, lang)}\u00a0km²`],
     [fr ? "Influence humaine" : "Human influence", influence(station, lang)],
   ];
@@ -46,6 +46,7 @@ export function findings(meta: Meta, lang: Lang): string {
   const names = list(summers.years.map((y) => String(y.year)), lang);
   const count = summers.years.length === 4 ? (fr ? "quatre" : "four") : String(summers.years.length);
   const oyapock = summers.excluded.some((s) => s.code === "6020000101");
+  const others = list(summers.excluded.filter((s) => s.code !== "6020000101").map((s) => river(s.name)), lang);
   const months = Object.entries(low_months).sort(([a], [b]) => Number(a) - Number(b));
   const guyane = !meta.sample && low_months["11"] === 2;
   const bars = summers.years.map(({ year, percent }) => `<li><span class="when">${year}</span><svg class="bar" aria-hidden="true"><rect class="full" width="100%" height="100%"/><rect class="part" width="${percent}%" height="100%"/><line x1="10%" x2="10%" y1="0" y2="100%"/></svg><span class="share">${share(percent, lang)}</span><button type="button" class="link" data-show-year="${year}">${fr ? "Voir" : "See"} ${year}</button></li>`).join("");
@@ -57,7 +58,8 @@ export function findings(meta: Meta, lang: Lang): string {
 <p>${fr
       ? `Part des jours de juin à septembre sous le 10e centile de leur station, sur ${summers.stations} stations. Le trait marque 10 %. Les étés sont dans l'ordre des dates, sans classement : retirer une seule station suffit parfois à changer leur ordre.`
       : `Share of days from June to September below their station's 10th percentile, over ${summers.stations} stations. The line marks 10%. Summers are in date order, not ranked: removing a single station is sometimes enough to change their order.`}${oyapock ? (fr
-      ? ` L'Oyapock n'est pas compté : il n'a que 84 % des jours de 1991-2020.` : ` The Oyapock is left out: it has only 84% of the days of 1991-2020.`) : ""}${meta.sample ? "" : fr
+      ? ` L'Oyapock n'est pas compté : il n'a que 84 % des jours de 1991-2020.` : ` The Oyapock is left out: it has only 84% of the days of 1991-2020.`) : ""}${others ? (fr
+      ? ` Sans assez de mesures de 1991 à 2020, non plus : ${others}.` : ` Also left out, without enough readings in 1991-2020: ${others}.`) : ""}${meta.sample ? "" : fr
       ? " En Guyane, ces quatre mois ne sont pas la même saison." : " In French Guiana, these four months are not the same season."}</p></div>`,
     `<div class="finding"><h3>${fr ? "Les basses eaux n'arrivent pas partout au même moment." : "Low water does not come at the same time everywhere."}</h3>
 <p>${fr ? "Mois au débit médian le plus bas, 1991-2020." : "Month with the lowest median flow, 1991-2020."}</p>

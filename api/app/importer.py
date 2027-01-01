@@ -1,12 +1,14 @@
 """Import des débits journaliers de Hub'Eau dans un instantané neuf.
 
   python -m app.importer                    import
+  python -m app.importer --accept CODE...   import qui prend ces stations même si elles ont beaucoup perdu
   python -m app.importer --restore [nom]    remet en service l'autre instantané gardé, après contrôle
 
 SOURCE_URL : adresse de l'API ; « sample », l'extrait de six stations de l'image ; ou « file:///dossier »,
 des réponses déjà téléchargées par analyse/explorer.py. Une erreur, quelle qu'elle soit, laisse en service
-l'instantané précédent. Chaque instantané garde les réponses reçues : l'import suivant ne relit que la
-tranche récente et celles que le producteur a republiées, et relit tout une fois par an.
+l'instantané précédent. Une station qui a trop perdu garde sa copie en service, et les autres avancent.
+Chaque instantané garde les réponses reçues : l'import suivant ne relit que la tranche récente et celles
+que le producteur a republiées, et relit tout une fois par an.
 """
 import fcntl
 import gzip
@@ -20,7 +22,8 @@ import time
 import urllib.error
 import urllib.request
 import zlib
-from collections.abc import Iterator
+from collections import Counter
+from collections.abc import Callable, Collection, Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from http.client import HTTPException
@@ -43,8 +46,14 @@ RETRY_AFTER = (5, 15)
 MAX_BYTES = 20_000_000  # une page de 20 000 lignes en fait environ 4
 MAX_SECONDS = 1500
 FULL_READ = timedelta(days=365)
-MIN_ROWS = 730_000  # 735 491 lignes le 31 décembre 2026
-MAX_LOSS_PERCENT = 1
+# Premier import, sans rien à comparer : 732 873 valeurs le 31 décembre 2026.
+MIN_VALUES = 725_000
+# Ensuite, ce qu'une station peut perdre face à sa copie en service. Le producteur ne publie pas l'historique de ses
+# retraits. Repères : un trou de plus de 30 jours est rare (19 années sur 674 depuis 2000, dans 4 stations), et aucune
+# valeur n'a disparu entre les lectures du 31 décembre 2026 et du 1er janvier 2027.
+MAX_LOST_DAYS = 30  # dans une même année
+MAX_LOSS_PERCENT = 1  # de toutes ses valeurs
+REFERENCE_STATES = ("normal", "partial", "disabled")  # une référence ne recule jamais sans refus
 # Débit moyen en L/s par km² de bassin : de 4,9 à 40 dans le panel. Au-delà, l'unité a changé.
 SPECIFIC_FLOW = (1, 200)
 
@@ -119,10 +128,10 @@ class Source:
         self.folder = SAMPLE if self.sample else Path(self.url[7:]) if self.url.startswith("file://") else None
         manifest = self.folder / "manifeste.json" if self.folder else None
         self.manifest = json.loads(manifest.read_text()) if manifest and manifest.exists() else {}
-        self.known = {}
-        if not self.folder and (previous / "meta.json").exists():
-            meta = json.loads((previous / "meta.json").read_text())
-            self.known = meta["sources"] if meta["source"] == self.url else {}
+        before = json.loads((previous / "meta.json").read_text()) if (previous / "meta.json").exists() else {}
+        self.known = before["sources"] if not self.folder and before.get("source") == self.url else {}
+        # L'extrait et les 26 stations ne se comparent pas.
+        self.before = before if before.get("sample") == self.sample else {}
         # Des réponses déjà téléchargées n'ont été vérifiées qu'à la date de leur extraction.
         read = [entry["extrait_le"] for name, entry in self.manifest.items() if name.startswith("QmnJ/")]
         self.checked_at = datetime.fromisoformat(min(read)) if read else now
@@ -130,7 +139,11 @@ class Source:
     def panel(self) -> list[dict]:
         return [s for s in PANEL if any(SAMPLE.glob(f"QmnJ/{s['code_station']}-*"))] if self.sample else PANEL
 
-    def read(self, code: str, begin: str, end: str) -> tuple[bytes, dict]:
+    def read_all(self, code: str, begin: str, end: str) -> tuple[bytes, dict]:
+        """Comme read, sans rien reprendre de l'instantané : des lignes effacées ne changent aucune date de publication."""
+        return self.read(code, begin, end, entire=True)
+
+    def read(self, code: str, begin: str, end: str, entire: bool = False) -> tuple[bytes, dict]:
         name = f"{code}-{begin[:4]}"
         if self.folder:
             raw = (self.folder / f"QmnJ/{name}.json.gz").read_bytes()
@@ -138,7 +151,7 @@ class Source:
             if entry and entry["sha256"] != digest(raw):
                 raise ValueError(f"{name} : fichier différent de son empreinte")
             return raw, {"fetched_at": entry.get("extrait_le", self.now.isoformat(timespec="seconds")), "sha256": digest(raw)}
-        kept, known = self.previous / f"sources/{name}.json.gz", self.known.get(name)
+        kept, known = self.previous / f"sources/{name}.json.gz", None if entire else self.known.get(name)
         if known and not (kept.exists() and digest(kept.read_bytes()) == known["sha256"]
                           and self.now - datetime.fromisoformat(known["fetched_at"]) < FULL_READ):
             known = None
@@ -147,6 +160,22 @@ class Source:
             return kept.read_bytes(), known
         raw = gzip.compress(json.dumps(rows, separators=(",", ":")).encode(), 6, mtime=0)
         return raw, {"fetched_at": self.now.isoformat(timespec="seconds"), "sha256": digest(raw)}
+
+    def in_service(self, code: str) -> dict | None:
+        """Fichier préparé de la station en service, ou None s'il n'y en a pas ou s'il est abîmé."""
+        path = f"stations/{code}.json"
+        expected, file = self.before.get("files", {}).get(path), self.previous / path
+        raw = file.read_bytes() if expected and file.exists() else b""
+        return json.loads(raw) if raw and digest(raw) == expected else None
+
+    def kept(self, code: str, begin: str, end: str) -> tuple[bytes, dict]:
+        """Comme read, depuis la copie en service. Sa date de lecture ne change pas : la tranche sera redemandée."""
+        name = f"{code}-{begin[:4]}"
+        file, known = self.previous / f"sources/{name}.json.gz", self.before["sources"][name]
+        raw = file.read_bytes() if file.exists() else b""
+        if digest(raw) != known["sha256"]:
+            raise ValueError(f"{name} : copie en service différente de son empreinte")
+        return raw, known
 
 
 def digest(raw: bytes) -> str:
@@ -187,9 +216,41 @@ def parse(raw: bytes, station: dict, begin: str, end: str) -> dict[date, tuple]:
     return found
 
 
+def gather(station: dict, read: Callable) -> tuple[dict[str, tuple[bytes, dict]], dict[date, tuple], int]:
+    """Réponse de chaque tranche, lignes contrôlées de la station et nombre de lignes reçues."""
+    code, slices, rows, received = station["code_station"], {}, {}, 0
+    for begin, end in SLICES:
+        answer = slices[f"{code}-{begin[:4]}"] = read(code, begin, end)
+        found = parse(answer[0], station, begin, end)
+        received += len(found)
+        rows |= found
+    return slices, rows, received
+
+
+def losses(before: dict, rows: dict[date, tuple], file: dict | None) -> list[str]:
+    """Ce que la station perdrait de trop face à sa copie en service. Liste vide : elle est acceptée."""
+    cells, first = before["flows"], before["first_year"]
+    filled = [date.fromisoformat(day) for index, day in hydro.dates(first, first + len(cells) // 366 - 1) if cells[index] is not None]
+    lost = [day for day in filled if rows.get(day, (None,))[0] is None]
+    found = []
+    if 100 * len(lost) > MAX_LOSS_PERCENT * len(filled):
+        found.append(f"{len(lost)} valeurs perdues sur {len(filled)}")
+    for year, days in Counter(day.year for day in lost).most_common(1):
+        if days > MAX_LOST_DAYS:
+            found.append(f"{days} jours perdus en {year}")
+    for name, reference in before["references"].items():
+        old, new = reference["status"], file["references"][name]["status"] if file else "disabled"
+        if REFERENCE_STATES.index(new) > REFERENCE_STATES.index(old):
+            found.append(f"référence {name} : {old} en service, {new} dans la réponse")
+    return found
+
+
 # ------------------------------------------------------------------ fichiers préparés
-def prepare(rows: dict[date, tuple], ended_year: int) -> dict:
-    """Tout ce que l'API lit pour une station. Seul un nouveau contenu change ce fichier."""
+def prepare(rows: dict[date, tuple], checked: datetime) -> dict | None:
+    """Tout ce que l'API lit pour une station, ou None sans aucune valeur. Seul un nouveau contenu change ce fichier."""
+    if not any(row[0] is not None for row in rows.values()):
+        return None
+    ended_year = checked.astimezone(PARIS).year - 1
     cells, first = hydro.grid({day: row[0] for day, row in rows.items()})
     filled = [day for day, row in rows.items() if row[0] is not None]
     kinds: dict[tuple, int] = {}
@@ -250,7 +311,8 @@ def findings(stations: list[dict], totals: dict[int, list[int]]) -> dict:
     """Constats recalculés à chaque import, pour ne jamais contredire les graphiques."""
     excluded = [station for station in stations if station["references"]["1991-2020"]["status"] == "disabled"]
     lowest = sorted(totals, key=lambda year: -totals[year][1] / totals[year][0])[:4]
-    months = [station["low_month"] for station in stations]
+    # Une station sans valeur de 1991 à 2020 n'a pas de mois le plus bas.
+    months = [station["low_month"] for station in stations if station["low_month"]]
     change = []
     for station in stations:
         old, new = (station["references"][ref]["june_to_september_median_m3s"] for ref in ("1971-2000", "1991-2020"))
@@ -272,13 +334,11 @@ def findings(stations: list[dict], totals: dict[int, list[int]]) -> dict:
             "max_percent": round(change[-1], 1) if change else None}}
 
 
-def write(folder: Path, previous: Path, now: datetime) -> dict:
+def write(folder: Path, previous: Path, now: datetime, accepted: Collection[str] = ()) -> dict:
     source = Source(previous, now)
-    checked = source.checked_at
-    before = json.loads((previous / "meta.json").read_text()) if (previous / "meta.json").exists() else {}
-    before = before.get("station_rows", {}) if before.get("sample") == source.sample else {}
-    ended = checked.astimezone(PARIS).year - 1
-    files, sources, stations, station_rows, totals = {}, {}, [], {}, {}
+    # Un instantané de la version 1.0.2 n'a qu'une date pour toutes ses stations.
+    verified = source.before.get("station_checked_at", {})
+    files, sources, stations, station_checked_at, refused, totals = {}, {}, [], {}, [], {}
     counts = {"rows": 0, "keys": 0, "empty_rows": 0, "zero_days": 0, "unknown_codes": 0}
 
     def save(path: str, raw: bytes) -> None:
@@ -287,22 +347,35 @@ def write(folder: Path, previous: Path, now: datetime) -> dict:
         files[path] = digest(raw)
 
     for station in source.panel():
-        code, rows, received = station["code_station"], {}, 0
-        for begin, end in SLICES:
-            raw, sources[f"{code}-{begin[:4]}"] = source.read(code, begin, end)
-            found = parse(raw, station, begin, end)
-            save(f"sources/{code}-{begin[:4]}.json.gz", raw)
-            received += len(found)
-            rows |= found
-        if not any(row[0] is not None for row in rows.values()):
+        code, checked = station["code_station"], source.checked_at
+        before = source.in_service(code)
+        # Une perte, ou une station acceptée à la main, se juge sur la série entière, pas sur la seule tranche récente.
+        for read in (source.read_all,) if code in accepted else (source.read, source.read_all):
+            slices, rows, received = gather(station, read)
+            file = prepare(rows, checked)
+            lost = losses(before, rows, file) if before else []
+            if not lost:
+                break
+        # Sans aucune valeur, il n'y a rien à publier : la copie reste, même avec --accept.
+        if code in accepted and file:
+            lost = []
+        if lost:
+            checked = datetime.fromisoformat(verified.get(code, source.before["checked_at"]))
+            advice = f"--accept {code}" if file else "retirer la station du panel"
+            print(f"{code} refusée ({' ; '.join(lost)}) : sa copie vérifiée le {checked:%Y-%m-%d} reste en service. "
+                  f"Si le producteur a vraiment changé : {advice}", file=sys.stderr)
+            refused.append(code)
+            slices, rows, received = gather(station, source.kept)
+            file = prepare(rows, checked)
+        if file is None:
             raise ValueError(f"{code} : aucune valeur")
-        if 100 * received < (100 - MAX_LOSS_PERCENT) * before.get(code, 0):
-            raise ValueError(f"{code} : {received} lignes, contre {before[code]} dans l'instantané en service")
-        file = prepare(rows, ended)
+        for name, (raw, provenance) in slices.items():
+            save(f"sources/{name}.json.gz", raw)
+            sources[name] = provenance
         save(f"stations/{code}.json", dump(file))
         save(f"landscapes/{code}.json", dump(landscape(code, file)))
         stations.append(describe(station, file))
-        station_rows[code] = received
+        station_checked_at[code] = checked.astimezone(UTC).isoformat(timespec="seconds")
         counts["rows"] += received
         counts["keys"] += len(rows)
         counts["empty_rows"] += sum(row[0] is None for row in rows.values())
@@ -315,13 +388,17 @@ def write(folder: Path, previous: Path, now: datetime) -> dict:
                     total = totals.setdefault(year, [0, 0])
                     total[0] += days
                     total[1] += below
-    if not source.sample and counts["rows"] < MIN_ROWS:
-        raise ValueError(f"source incomplète : {counts['rows']} lignes")
+    if len(refused) == len(stations):
+        raise ValueError("toutes les stations sont refusées, rien à publier")
+    values = counts["rows"] - counts["empty_rows"]
+    if not source.sample and not source.before and values < MIN_VALUES:
+        raise ValueError(f"source incomplète : {values} valeurs")
     save("stations.json", dump(stations))
-    meta = {"checked_at": checked.astimezone(UTC).isoformat(timespec="seconds"), "sample": source.sample, "source": source.url,
+    # Date de cet import. Une station refusée garde la sienne dans station_checked_at, et la page la donne.
+    meta = {"checked_at": source.checked_at.astimezone(UTC).isoformat(timespec="seconds"), "sample": source.sample, "source": source.url,
             "period": {"from": min(s["period"]["from"] for s in stations), "to": max(s["period"]["to"] for s in stations)},
             "stations": len(stations), **counts, "findings": findings(stations, totals),
-            "station_rows": station_rows, "sources": sources, "files": files}
+            "station_checked_at": station_checked_at, "refused": refused, "sources": sources, "files": files}
     (folder / "meta.json").write_bytes(dump(meta))
     return meta
 
@@ -333,22 +410,27 @@ def dump(value) -> bytes:
 # ------------------------------------------------------------------ publication
 @contextmanager
 def exclusive(data: Path) -> Iterator[None]:
-    """Un seul import ou retour en arrière à la fois ; le suivant attend."""
+    """Un seul import ou retour en arrière à la fois ; le suivant s'arrête aussitôt. Le fichier est dans le volume, donc commun à tous
+    les conteneurs ; le verrou appartient au programme, et disparaît avec lui même s'il est tué."""
     with open(data / ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("Un autre import ou retour en arrière est déjà en cours : rien n'a changé. À relancer quand il sera fini.") from None
         yield
 
 
-def publish(data: Path, now: datetime) -> dict:
-    """Sur le poste : même bascule que run-jobs, qui s'en charge lui-même sur le serveur."""
+def publish(data: Path, now: datetime, accepted: Collection[str] = ()) -> dict:
+    """Commande lancée à la main : même bascule que run-jobs. Il efface les dossiers .partial avant chaque tâche :
+    ceux d'ici ont un autre nom, pour qu'aucun n'efface ceux de l'autre."""
     with exclusive(data):
         name = f"{datetime.now(UTC):%Y%m%dT%H%M%S%f}Z"
-        for left in data.glob("*.partial"):
+        for left in data.glob("*.local"):
             shutil.rmtree(left)
-        partial = data / f"{name}.partial"
+        partial = data / f"{name}.local"
         partial.mkdir()
         try:
-            meta = write(partial, data / "current", now)
+            meta = write(partial, (data / "current").resolve(), now, accepted)
         except BaseException:
             shutil.rmtree(partial)
             raise
@@ -362,7 +444,7 @@ def publish(data: Path, now: datetime) -> dict:
 
 def activate(data: Path, name: str) -> None:
     """Remplace le lien current d'un seul coup."""
-    following = data / ".next"
+    following = data / ".next.local"  # run-jobs a le sien, .next
     following.unlink(missing_ok=True)
     following.symlink_to(name)
     following.replace(data / "current")
@@ -389,10 +471,17 @@ def main() -> None:
     if sys.argv[1:2] == ["--restore"]:
         print(f"{restore(data, *sys.argv[2:3])} : en service")
         return
+    accepted = sys.argv[2:] if sys.argv[1:2] == ["--accept"] else []
+    if sys.argv[1:] and (not accepted or set(accepted) - {station["code_station"] for station in PANEL}):
+        raise SystemExit("Usage : --accept suivi d'un ou plusieurs codes de stations du panel, ou --restore [nom]")
     target = os.environ.get("SNAPSHOT")
-    meta = write(Path(target), data / "current", now) if target else publish(data, now)
+    if target:  # run-jobs fournit le dossier et bascule lui-même
+        with exclusive(data):
+            meta = write(Path(target), (data / "current").resolve(), now, accepted)
+    else:
+        meta = publish(data, now, accepted)
     read = sum(source["fetched_at"] == now.isoformat(timespec="seconds") for source in meta["sources"].values())
-    print(json.dumps({key: meta[key] for key in ("stations", "rows", "keys", "empty_rows", "unknown_codes", "checked_at")} | {
+    print(json.dumps({key: meta[key] for key in ("stations", "rows", "keys", "empty_rows", "unknown_codes", "checked_at", "refused")} | {
         "slices_read": read, "seconds": round(time.monotonic() - started, 1),
         "peak_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024}))
 
