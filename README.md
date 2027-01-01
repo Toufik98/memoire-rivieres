@@ -45,10 +45,28 @@ La CI (`.github/workflows/ci.yml`) lance ces contrôles sur chaque PR, puis publ
 
 Rythme prévu : une fois par semaine. `stale` passe à vrai 14 jours après la dernière vérification réussie.
 
-Si un import est refusé ou échoue :
+Si un import échoue :
 
 - l'instantané précédent, déjà contrôlé, reste servi, et `/health` ne change pas avant ces 14 jours ;
 - sur le serveur, `run-jobs` signale l'échec tout de suite et garde le détail dans le journal de la tâche.
+
+### Une station refusée
+
+Une réponse bien formée peut avoir perdu ses valeurs. L'import compare donc chaque station à sa copie en service. Il la refuse si elle perd plus de 30 jours dans une même année, plus de 1 % de toutes ses valeurs, ou si une période de référence recule (de `normal` à `partial`, ou vers `disabled`). Sa copie reste alors en service, entière, et les autres stations avancent. Cela se voit :
+
+- dans le journal : « V720001001 refusée (9132 valeurs perdues sur 38352 ; …) : sa copie vérifiée le 2027-01-01 reste en service » ;
+- dans le bilan (`refused`) et dans `/api/v1/meta` (`refused_stations`), avec la date de sa dernière vérification acceptée ;
+- sur la page, après 14 jours : `checked_at` est la date de la station la plus ancienne, et l'avertissement de retard paraît.
+
+`run-jobs` ne signale pas ce refus, car l'import a réussi. Il ne signale un échec que si toutes les stations sont refusées.
+
+La station est redemandée à chaque import, et le refus tombe de lui-même dès que le producteur se corrige. **S'il a vraiment retiré ces valeurs, le refus dure jusqu'à cette commande**, à lancer après avoir lu le journal et regardé la station chez le producteur :
+
+```sh
+docker compose run --rm memoire-rivieres-job-import python -m app.importer --accept V720001001   # un ou plusieurs codes
+```
+
+Elle ne vaut que pour ces stations et cet import ; la station acceptée sert ensuite de référence. Les autres contrôles restent : une station sans aucune valeur arrête l'import. Ne pas la lancer pendant l'import de la semaine : elle efface les dossiers `.partial`. Pour revenir sur une acceptation : [Restaurer](#restaurer).
 
 ## Données et limites
 
@@ -57,7 +75,7 @@ Hub'Eau, base PHyC, Licence ouverte : [API Hydrométrie](https://hubeau.eaufranc
 - 26 stations choisies, anciennes et encore ouvertes : elles ne représentent pas toutes les rivières de France. La Seine n'y est pas.
 - Un débit sous le 10e centile est bas pour la date, rien de plus.
 - L'année en cours et les jours non validés peuvent être révisés.
-- L'import s'arrête si une station perd plus de 1 % de ses lignes, même si le producteur les a retirées volontairement : il faut alors vérifier, puis changer `MAX_LOSS_PERCENT`.
+- Une station qui perd trop de valeurs garde sa copie précédente, même si le producteur les a retirées volontairement : voir [Une station refusée](#une-station-refusée).
 
 Polices servies par le site : Literata 6.0.3 et Inter 6.0.2, licence SIL Open Font 1.1 (`web/public/fonts/`).
 

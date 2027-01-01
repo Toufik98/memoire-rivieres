@@ -227,9 +227,14 @@ class Rules(Model):
     stale_after_days: int
 
 
+class RefusedStation(Model):
+    code: str
+    checked_at: Annotated[datetime, Field(description="Dernière vérification acceptée de cette station")]
+
+
 class Meta(Model):
     snapshot: str
-    checked_at: Annotated[datetime, Field(description="Dernière vérification réussie auprès du producteur")]
+    checked_at: Annotated[datetime, Field(description="Dernière vérification réussie de toutes les stations auprès du producteur")]
     stale: Annotated[bool, Field(description="Vrai après 14 jours sans vérification réussie")]
     sample: Annotated[bool, Field(description="Vrai si l'application sert l'extrait de test")]
     period: Period
@@ -238,6 +243,8 @@ class Meta(Model):
     empty_rows: int
     rules: Rules
     findings: Findings
+    refused_stations: Annotated[list[RefusedStation], Field(
+        description="Stations dont la dernière réponse avait trop perdu : leur copie précédente reste servie")]
     attribution: str
     source: str
 
@@ -433,6 +440,8 @@ def meta(response: Response) -> dict:
         "rules": {"window_days": 2 * hydro.HALF_WINDOW + 1, "normal_percent": hydro.NORMAL_PERCENT,
                   "partial_percent": hydro.PARTIAL_PERCENT, "complete_year_days": COMPLETE_DAYS,
                   "flat_run_days": hydro.FLAT_DAYS, "stale_after_days": STALE_AFTER.days},
+        # Absent d'un instantané de la version 1.0.2.
+        "refused_stations": [{"code": code, "checked_at": data["station_checked_at"][code]} for code in data.get("refused", [])],
         "attribution": "Hub'Eau, base PHyC, Licence ouverte", "source": "https://hubeau.eaufrance.fr/page/api-hydrometrie",
     }
 

@@ -167,9 +167,9 @@ def test_bad_source_keeps_the_snapshot(served, producer, edit):
 
 
 def test_shrinking_station_is_refused(served, producer):
-    """Plus de 1 % des lignes d'une station disparaissent : on garde l'ancien instantané."""
+    """Plus de 1 % des valeurs disparaissent, sans autre station à faire avancer : on garde l'ancien instantané."""
     producer.rows[LAY] = producer.rows[LAY][:-300]
-    with pytest.raises(ValueError, match="lignes"):
+    with pytest.raises(ValueError, match="toutes les stations"):
         importer.publish(served, NOW)
 
 

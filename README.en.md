@@ -31,6 +31,11 @@ With Node 24 or later, `cd web && npm ci && npx playwright install chromium`, th
 Hub'Eau, PHyC database, Open Licence: [Hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie). The 26 stations were chosen for their long records; they do not represent every river in France.
 Typefaces: Literata 6.0.3 and Inter 6.0.2, SIL Open Font License 1.1.
 
+## Refused stations
+
+The import compares each station with the copy in service. It refuses a station that loses more than 30 days in one year, more than 1% of its values, or whose reference period gets worse. That station keeps its previous copy and the others move on. `refused_stations` in `/api/v1/meta` lists it, and the page shows its late-data warning after 14 days.
+If the producer really withdrew those values: `docker compose run --rm memoire-rivieres-job-import python -m app.importer --accept V720001001`, with one or more station codes.
+
 ## Restore
 
 `docker compose run --rm memoire-rivieres-job-import python -m app.importer --restore` puts the previous snapshot back in service. `data.snapshot` in `/health` shows the change.

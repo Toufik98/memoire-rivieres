@@ -1,5 +1,10 @@
 # Changements
 
+## Non publié
+- Station vidée par le producteur (années, valeurs ou période de référence perdues) : elle garde sa copie précédente et les autres stations avancent. Avant, la perte passait, ou bloquait tout l'import.
+- API : `refused_stations`, dans `/api/v1/meta`, donne ces stations et la date de leur dernière vérification acceptée.
+- Import : `--accept` prend une station refusée, si le producteur a vraiment retiré ces valeurs.
+
 ## 1.0.2
 - Liens partagés : image d'aperçu en français et en anglais, avec le vrai profil du Doubs en 2022.
 - Moteurs de recherche : plan de site et données structurées, avec la source et sa licence.
